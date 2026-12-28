@@ -2,7 +2,7 @@
 import PackageDescription
 
 // Builds the app's Firebase-free logic on its own, so it can be tested quickly
-// without Xcode, CocoaPods or a simulator. The app itself uses the workspace.
+// without Xcode, Firebase or a simulator. The app itself uses the Xcode project.
 let package = Package(
     name: "TakasCore",
     targets: [
