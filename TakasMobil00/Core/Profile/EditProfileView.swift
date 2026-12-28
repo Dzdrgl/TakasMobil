@@ -14,9 +14,7 @@ struct EditProfileView: View {
 
     @State private var username: String = ""
     @State private var country: String = ""
-    @State private var pickedImage: Image?
-    @State private var imageData = Data()
-    @State private var showingImagePicker = false
+    @State private var photo: PickedPhoto?
     @State private var didLoad = false
     @State private var isSaving = false
     @State private var showAlert = false
@@ -24,9 +22,7 @@ struct EditProfileView: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            Button {
-                showingImagePicker = true
-            } label: {
+            PhotoPickerButton(photo: $photo) {
                 profileImage
                     .frame(width: 130, height: 130)
                     .clipShape(Circle())
@@ -52,20 +48,13 @@ struct EditProfileView: View {
         .navigationBarBackButtonHidden(true)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .navigationBarLeading) {
+            ToolbarItem(placement: .topBarLeading) {
                 Button("İptal") { dismiss() }
             }
-            ToolbarItem(placement: .navigationBarTrailing) {
+            ToolbarItem(placement: .topBarTrailing) {
                 Button("Uygula") { save() }
                     .disabled(isSaving)
             }
-        }
-        .sheet(isPresented: $showingImagePicker) {
-            ImagePicker(pickedImage: Binding(get: {
-                pickedImage ?? Image(systemName: "person")
-            }, set: { newValue in
-                pickedImage = newValue
-            }), showImagePicker: $showingImagePicker, imageData: $imageData)
         }
         .alert("Hata", isPresented: $showAlert) {
             Button("Tamam", role: .cancel) { }
@@ -77,8 +66,8 @@ struct EditProfileView: View {
 
     @ViewBuilder
     private var profileImage: some View {
-        if let pickedImage = pickedImage {
-            pickedImage
+        if let photo = photo {
+            Image(uiImage: photo.image)
                 .resizable()
                 .scaledToFill()
         } else {
@@ -103,7 +92,7 @@ struct EditProfileView: View {
             return
         }
         isSaving = true
-        StorageService.editProfile(user: user, username: newUsername, country: country, imageData: imageData.isEmpty ? nil : imageData, onSuccess: { newImageUrl in
+        StorageService.editProfile(user: user, username: newUsername, country: country, imageData: photo?.data, onSuccess: { newImageUrl in
             var updatedUser = user
             updatedUser.username = newUsername
             updatedUser.country = country
@@ -136,9 +125,7 @@ struct EditProfileRowView: View {
         .frame(height: 35)
     }
 }
-struct EditProfileView_Previews: PreviewProvider {
-    static var previews: some View {
-        EditProfileView()
-            .environmentObject(SessionStore())
-    }
+#Preview {
+    EditProfileView()
+        .environmentObject(SessionStore())
 }

@@ -22,21 +22,10 @@ struct SignUpView: View {
     @State private var password: String = ""
     @State private var country: String = ""
     
-    @State private var profileImage: Image?
-    @State private var pickedImage: Image?
-    @State private var showingActionSheet = false
-    @State private var showingImagePicker = false
-    @State private var imageData: Data = Data ()
-    @State private var sourceType: UIImagePickerController.SourceType = .photoLibrary
-    
-    func loadImage(){
-        guard let inputImage = pickedImage else {return
-        }
-        profileImage = inputImage
-    }
+    @State private var photo: PickedPhoto?
     
     func errorCheck() -> String? {
-        if username.trimmingCharacters(in: .whitespaces).isEmpty || password.trimmingCharacters (in: .whitespaces).isEmpty || email.trimmingCharacters (in: .whitespaces).isEmpty || imageData.isEmpty{
+        if username.trimmingCharacters(in: .whitespaces).isEmpty || password.trimmingCharacters (in: .whitespaces).isEmpty || email.trimmingCharacters (in: .whitespaces).isEmpty || photo == nil {
             
             return "Lütfen fotoğraf dahil tüm alanları doldurunuz."
         }
@@ -52,9 +41,10 @@ struct SignUpView: View {
             self.showingAlert = true
             return
         }
+        guard let photo = photo else { return }
         
         isSaving = true
-        AuthService.signUp(username: username.trimmingCharacters(in: .whitespaces), email: email.trimmingCharacters(in: .whitespaces), password: password, country: country, imageData: imageData, onSuccess: { user in
+        AuthService.signUp(username: username.trimmingCharacters(in: .whitespaces), email: email.trimmingCharacters(in: .whitespaces), password: password, country: country, imageData: photo.data, onSuccess: { user in
             // Oturum zaten açık; ContentView ana ekrana geçer.
             sessionStore.session = user
         })
@@ -68,89 +58,72 @@ struct SignUpView: View {
     }
     
     var body: some View {
-        NavigationStack{
-            VStack {
-                Text("Takas ")
-                    .font(.system(size: 48, weight: .heavy, design: .rounded))
-                    .shadow(color: Color.blue, radius: 5, x: 4, y: 4)
-                    .foregroundColor(.white.opacity(0.8))
-                    .padding(.top,60)
+        VStack {
+            Text("Takas ")
+                .font(.system(size: 48, weight: .heavy, design: .rounded))
+                .shadow(color: Color.blue, radius: 5, x: 4, y: 4)
+                .foregroundStyle(.white.opacity(0.8))
 
-                Group{
-                    if profileImage != nil {
-                        profileImage!.resizable().clipShape(Circle()).frame(width: 100, height: 100).padding().onTapGesture {
-                            self.showingActionSheet = true
-                        }
-                    }else{
-                        Image(systemName: "person.circle").resizable().clipShape(Circle())
-                            .frame(width: 100, height: 100).padding().onTapGesture {
-                            self.showingActionSheet = true
-                        }
+            PhotoPickerButton(photo: $photo) {
+                Group {
+                    if let photo = photo {
+                        Image(uiImage: photo.image)
+                            .resizable()
+                            .scaledToFill()
+                    } else {
+                        Image(systemName: "person.circle")
+                            .resizable()
+                            .foregroundStyle(.black)
                     }
                 }
-                Group{
-                    TextField("\(Image(systemName: "person")) Kullanıcı Adı", text: $username)
-                    TextField("\(Image(systemName: "envelope")) E-Posta", text: $email)
-                    SecureField("\(Image(systemName: "lock"))  Şifre ", text: $password)
-                    Picker("Şehir seçin", selection: $country) {
-                        Text("Şehir seçin").tag("")
-                        ForEach(temelVeriler.ilAdlari, id: \.self) { result in
-                            Text(result)
-                        }
-                    }
-                    .pickerStyle(MenuPickerStyle())
-                }
-                .blendMode(.colorBurn)
-                .textFieldStyle(MyTextFieldStyle())
-                .autocapitalization(.none)
-                .padding(.init(top: 5, leading: 30, bottom: 5, trailing: 30))
-    
-                Button(action: {
-                    signUp()
-                }){
-                    Text(isSaving ? "Kaydediliyor..." : "Kayıt Ol")
-                        .foregroundColor(.white)
-                        .padding()
-                        .frame(width: 160, height: 60, alignment: .center)
-                        .background(.blue)
-                        .font(.title2)
-                        .cornerRadius(10)
-                }
-                .disabled(isSaving)
-                .alert(isPresented: $showingAlert){
-                    Alert(title: Text("Hata"), message: Text(error), dismissButton: .cancel(Text("Tamam")))
-                }
+                .frame(width: 100, height: 100)
+                .clipShape(Circle())
                 .padding()
-                
-                Spacer()
             }
-            .background(backGroundGradient)
-            .edgesIgnoringSafeArea(.all)
+            .accessibilityLabel("Profil fotoğrafı seç")
+            Group{
+                TextField("\(Image(systemName: "person")) Kullanıcı Adı", text: $username)
+                TextField("\(Image(systemName: "envelope")) E-Posta", text: $email)
+                SecureField("\(Image(systemName: "lock"))  Şifre ", text: $password)
+                Picker("Şehir seçin", selection: $country) {
+                    Text("Şehir seçin").tag("")
+                    ForEach(temelVeriler.ilAdlari, id: \.self) { result in
+                        Text(result)
+                    }
+                }
+                .pickerStyle(.menu)
+            }
+            .blendMode(.colorBurn)
+            .textFieldStyle(MyTextFieldStyle())
+            .textInputAutocapitalization(.never)
+            .padding(.init(top: 5, leading: 30, bottom: 5, trailing: 30))
+    
+            Button(action: {
+                signUp()
+            }){
+                Text(isSaving ? "Kaydediliyor..." : "Kayıt Ol")
+                    .foregroundStyle(.white)
+                    .padding()
+                    .frame(width: 160, height: 60, alignment: .center)
+                    .background(.blue)
+                    .font(.title2)
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+            }
+            .disabled(isSaving)
+            .alert("Hata", isPresented: $showingAlert) {
+                Button("Tamam", role: .cancel) { }
+            } message: {
+                Text(error)
+            }
+            .padding()
             
-        }.sheet(isPresented: $showingImagePicker, onDismiss: loadImage) {
-            ImagePicker(pickedImage: Binding(get: {
-                pickedImage ?? Image(systemName: "")
-            }, set: { newValue in
-                pickedImage = newValue
-            }), showImagePicker: $showingImagePicker, imageData: $imageData)
+            Spacer()
         }
-        .actionSheet(isPresented: $showingActionSheet) {
-            ActionSheet(title: Text(""), buttons: [
-                .default(Text("Fotoğraflardan seç")) {
-                    self.sourceType = .photoLibrary
-                    self.showingImagePicker = true
-                },
-                .cancel()
-            ])
-            
-            
-        }
+        .background(backGroundGradient.ignoresSafeArea())
     }
 }
 
-struct SignUpView_Previews: PreviewProvider {
-    static var previews: some View {
-        SignUpView()
-            .environmentObject(SessionStore())
-    }
+#Preview {
+    SignUpView()
+        .environmentObject(SessionStore())
 }
