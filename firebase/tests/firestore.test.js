@@ -259,3 +259,19 @@ describe('safety', () => {
     await assertFails(getDoc(doc(as('ali'), 'reports/ali_b1')));
   });
 });
+
+describe('account deletion', () => {
+  test('users can delete their own profile and messages, but not those of others', async () => {
+    await seed(env, {
+      'users/ali': { uid: 'ali' },
+      'chats/ali/chats/bora/conversation/m1': { senderId: 'ali', recipientId: 'bora' },
+      'messages/ali/messages/bora': { userId: 'bora' },
+      'messages/bora/messages/ali': { userId: 'ali' },
+    });
+    const paths = ['chats/ali/chats/bora/conversation/m1', 'messages/ali/messages/bora', 'messages/bora/messages/ali', 'users/ali'];
+    for (const path of paths) await assertFails(deleteDoc(doc(as('can'), path)));
+    await assertFails(deleteDoc(doc(as('bora'), 'users/ali')));
+    await assertFails(deleteDoc(doc(as('bora'), paths[0])));
+    for (const path of paths) await assertSucceeds(deleteDoc(doc(as('ali'), path)));
+  });
+});
