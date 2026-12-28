@@ -45,7 +45,6 @@
 		89B37D642A4F2B5B0033FFC0 /* PostCardService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89B37D632A4F2B5B0033FFC0 /* PostCardService.swift */; };
 		89BC6B332A645ADF0071A4AA /* SwipeAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89BC6B322A645ADF0071A4AA /* SwipeAction.swift */; };
 		89E610682A64245100B9D940 /* PostPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89E610672A64245100B9D940 /* PostPicker.swift */; };
-		89E6106A2A64273F00B9D940 /* PostChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89E610692A64273F00B9D940 /* PostChatView.swift */; };
 		89E93BEE2A60735C006A771D /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 89E93BED2A60735C006A771D /* GoogleService-Info.plist */; };
 		B1253B5824EE944D023119A8 /* Pods_TakasMobil00.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8CBB6362B60007817F2A9343 /* Pods_TakasMobil00.framework */; };
 		8A0000000000000000001001 /* TradeOffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A0000000000000000000001 /* TradeOffer.swift */; };
@@ -104,7 +103,6 @@
 		89B37D632A4F2B5B0033FFC0 /* PostCardService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostCardService.swift; sourceTree = "<group>"; };
 		89BC6B322A645ADF0071A4AA /* SwipeAction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwipeAction.swift; sourceTree = "<group>"; };
 		89E610672A64245100B9D940 /* PostPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostPicker.swift; sourceTree = "<group>"; };
-		89E610692A64273F00B9D940 /* PostChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostChatView.swift; sourceTree = "<group>"; };
 		89E93BED2A60735C006A771D /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		89ED07662A60673300C91F43 /* TakasMobil00.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = TakasMobil00.entitlements; sourceTree = "<group>"; };
 		8CBB6362B60007817F2A9343 /* Pods_TakasMobil00.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_TakasMobil00.framework; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -334,7 +332,6 @@
 			children = (
 				890B958F2A456CFA00B6A303 /* ChatView.swift */,
 				891652F82A5ED02300110D43 /* ChatListView.swift */,
-				89E610692A64273F00B9D940 /* PostChatView.swift */,
 			);
 			path = Chat;
 			sourceTree = "<group>";
@@ -501,7 +498,6 @@
 				8975CAE52A44CF10003B6743 /* TakasMobil00App.swift in Sources */,
 				892B0D452A5C4C260025F030 /* UploadPostView.swift in Sources */,
 				890B95782A456BAC00B6A303 /* User.swift in Sources */,
-				89E6106A2A64273F00B9D940 /* PostChatView.swift in Sources */,
 				894BE4D82A4DD9BD00658410 /* Chat.swift in Sources */,
 				891C6D122A5AF19200BFD0A7 /* MyPostView.swift in Sources */,
 				893F9DEC2A48E92E0017B629 /* PostModel.swift in Sources */,

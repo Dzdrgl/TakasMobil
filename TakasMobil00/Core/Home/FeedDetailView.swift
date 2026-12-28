@@ -90,7 +90,7 @@ struct FeedDetailView: View {
         .toolbar{
             if let unwrappedUser = user, !isOwnPost {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    NavigationLink(destination: PostChatView(user: unwrappedUser, post: post)) {
+                    NavigationLink(destination: ChatView(user: unwrappedUser, post: post)) {
                         Image(systemName: "arrow.up.message")
                             .imageScale(.large)
                             .foregroundColor(.blue)

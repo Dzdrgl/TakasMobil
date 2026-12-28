@@ -34,6 +34,6 @@ struct Chat: Encodable, Decodable, Identifiable{
     var recipientId: String
     var recipientUsername: String
     var timestamp: Double
-    var isCurrentUser: Bool{ return Auth.auth().currentUser!.uid == senderId }
+    var isCurrentUser: Bool{ return Auth.auth().currentUser?.uid == senderId }
     var isPhoto: Bool
 }

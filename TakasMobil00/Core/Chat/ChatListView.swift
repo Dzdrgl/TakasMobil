@@ -42,7 +42,7 @@ struct ChatListView: View {
                         .padding()
                 }
             }
-            .navigationTitle("Chat")
+            .navigationTitle("Sohbet")
             .navigationBarBackButtonHidden(true)
             .background(gradient.opacity(0.5))
             
