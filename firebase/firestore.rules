@@ -1,0 +1,155 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isUser(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    function changedKeys() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+
+    // ---- Profiles ----
+
+    match /users/{userId} {
+      allow read: if signedIn();
+      // Profiles are public to signed-in users, so they must never hold an email.
+      allow create, update: if isUser(userId)
+        && request.resource.data.uid == userId
+        && !('email' in request.resource.data);
+    }
+
+    // ---- Listings (stored in three places) ----
+
+    function isNewListing(ownerId, postId) {
+      let data = request.resource.data;
+      return isUser(ownerId)
+        && data.ownerId == ownerId
+        && data.postId == postId
+        && data.likes == {}
+        && data.likeCount == 0
+        && !('isTraded' in data)
+        && !('tradeOfferId' in data);
+    }
+
+    // A user may only flip their own like, and the counter must follow it.
+    function isOwnLike() {
+      let uid = request.auth.uid;
+      let before = resource.data.likes.get(uid, false);
+      let after = request.resource.data.likes.get(uid, false);
+      return signedIn()
+        && changedKeys().hasOnly(['likes', 'likeCount'])
+        && request.resource.data.likes.diff(resource.data.likes).affectedKeys().hasOnly([uid])
+        && after is bool
+        && before != after
+        && request.resource.data.likeCount == resource.data.likeCount + (after ? 1 : -1);
+    }
+
+    // A listing becomes traded only together with an offer its receiver accepts.
+    function isAcceptedTrade(postId) {
+      let offerPath = /databases/$(database)/documents/tradeOffers/$(request.resource.data.tradeOfferId);
+      let before = get(offerPath).data;
+      let after = getAfter(offerPath).data;
+      return signedIn()
+        && changedKeys().hasOnly(['isTraded', 'tradeOfferId'])
+        && resource.data.get('isTraded', false) != true
+        && request.resource.data.isTraded == true
+        && before.status == 'pending'
+        && after.status == 'accepted'
+        && after.toUserId == request.auth.uid
+        && postId in [after.offered.postId, after.requested.postId];
+    }
+
+    match /allPosts/{postId} {
+      allow read: if signedIn();
+      allow create: if isNewListing(request.resource.data.ownerId, postId);
+      allow update: if isOwnLike() || isAcceptedTrade(postId);
+      allow delete: if signedIn() && (resource == null || isUser(resource.data.ownerId));
+    }
+
+    match /posts/{ownerId}/posts/{postId} {
+      allow read: if signedIn();
+      allow create: if isNewListing(ownerId, postId);
+      allow update: if isOwnLike() || isAcceptedTrade(postId);
+      allow delete: if isUser(ownerId);
+    }
+
+    match /timeline/{ownerId}/timeline/{postId} {
+      allow read: if signedIn();
+      allow create: if isNewListing(ownerId, postId);
+      allow update: if isOwnLike();
+      allow delete: if isUser(ownerId);
+    }
+
+    // ---- Swap offers ----
+
+    function isAvailable(listing, ownerId) {
+      let post = get(/databases/$(database)/documents/allPosts/$(listing.postId)).data;
+      return listing.ownerId == ownerId
+        && post.ownerId == ownerId
+        && post.get('isTraded', false) != true;
+    }
+
+    function isValidOffer(offerId) {
+      let data = request.resource.data;
+      return isUser(data.fromUserId)
+        && data.toUserId != data.fromUserId
+        && data.status == 'pending'
+        && data.id == offerId
+        && offerId == data.offered.postId + '_' + data.requested.postId
+        && isAvailable(data.offered, data.fromUserId)
+        && isAvailable(data.requested, data.toUserId);
+    }
+
+    function isMarkedTraded(postId, offerId) {
+      let post = getAfter(/databases/$(database)/documents/allPosts/$(postId)).data;
+      return post.isTraded == true && post.tradeOfferId == offerId;
+    }
+
+    function isAnswer(offerId) {
+      let status = request.resource.data.status;
+      return resource.data.status == 'pending'
+        && changedKeys().hasOnly(['status'])
+        && (
+          (isUser(resource.data.fromUserId) && status == 'cancelled')
+          || (isUser(resource.data.toUserId) && status == 'rejected')
+          || (isUser(resource.data.toUserId) && status == 'accepted'
+            && isMarkedTraded(resource.data.offered.postId, offerId)
+            && isMarkedTraded(resource.data.requested.postId, offerId))
+        );
+    }
+
+    match /tradeOffers/{offerId} {
+      // The app checks for an existing offer first, so a missing one must be readable.
+      allow get: if signedIn() && (resource == null
+        || request.auth.uid in [resource.data.fromUserId, resource.data.toUserId]);
+      allow list: if isUser(resource.data.fromUserId) || isUser(resource.data.toUserId);
+      allow create: if isValidOffer(offerId);
+      // A closed offer can be sent again by the same sender.
+      allow update: if isAnswer(offerId)
+        || (resource.data.status != 'pending' && isValidOffer(offerId));
+    }
+
+    // ---- Chat ----
+
+    match /chats/{senderId}/chats/{recipientId}/conversation/{messageId} {
+      allow read: if signedIn() && request.auth.uid in [senderId, recipientId];
+      allow create: if isUser(senderId)
+        && request.resource.data.senderId == senderId
+        && request.resource.data.recipientId == recipientId;
+    }
+
+    // Inbox previews: each user keeps one entry per person they talk to.
+    match /messages/{ownerId}/messages/{peerId} {
+      allow read: if isUser(ownerId);
+      allow create, update: if signedIn()
+        && request.auth.uid in [ownerId, peerId]
+        && request.resource.data.userId == peerId;
+    }
+  }
+}
