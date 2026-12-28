@@ -212,3 +212,50 @@ describe('chat', () => {
     await assertFails(getDocs(collection(as('ali'), 'messages/bora/messages')));
   });
 });
+
+describe('safety', () => {
+  const block = (ownerId, userId) => seed(env, { [`blocks/${ownerId}/blocked/${userId}`]: { createdAt: 1 } });
+
+  test('a block list is private to its owner', async () => {
+    await assertSucceeds(setDoc(doc(as('bora'), 'blocks/bora/blocked/ali'), { createdAt: 1 }));
+    await assertFails(setDoc(doc(as('ali'), 'blocks/bora/blocked/can'), { createdAt: 1 }));
+    await assertFails(setDoc(doc(as('bora'), 'blocks/bora/blocked/bora'), { createdAt: 1 }));
+    await assertFails(getDocs(collection(as('ali'), 'blocks/bora/blocked')));
+    await assertFails(deleteDoc(doc(as('ali'), 'blocks/bora/blocked/ali')));
+    await assertSucceeds(deleteDoc(doc(as('bora'), 'blocks/bora/blocked/ali')));
+  });
+
+  test('blocked users cannot message each other', async () => {
+    const send = (from, to) => {
+      const db = as(from);
+      const batch = writeBatch(db);
+      batch.set(doc(db, `chats/${from}/chats/${to}/conversation/m1`), { senderId: from, recipientId: to });
+      batch.set(doc(db, `messages/${from}/messages/${to}`), { userId: to });
+      batch.set(doc(db, `messages/${to}/messages/${from}`), { userId: from });
+      return batch.commit();
+    };
+    await assertSucceeds(send('ali', 'bora'));
+    await block('bora', 'ali');
+    await assertFails(send('ali', 'bora'));
+    await assertFails(send('bora', 'ali'));
+    await assertFails(setDoc(doc(as('ali'), 'messages/bora/messages/ali'), { userId: 'ali' }));
+    await assertSucceeds(send('can', 'bora'));
+  });
+
+  test('a blocked user cannot send an offer', async () => {
+    await seedListing(env, 'a1', 'ali');
+    await seedListing(env, 'b1', 'bora');
+    await block('bora', 'ali');
+    await assertFails(setDoc(doc(as('ali'), 'tradeOffers/a1_b1'), offer('a1', 'ali', 'b1', 'bora')));
+  });
+
+  test('reports are write-only and carry the real reporter', async () => {
+    const report = { reporterId: 'ali', reportedUserId: 'bora', postId: 'b1', reason: 'spam', createdAt: 1 };
+    await assertSucceeds(setDoc(doc(as('ali'), 'reports/ali_b1'), report));
+    await assertSucceeds(setDoc(doc(as('ali'), 'reports/ali_bora'), { ...report, postId: '' }));
+    await assertFails(setDoc(doc(as('can'), 'reports/ali_b1'), report));
+    await assertFails(setDoc(doc(as('ali'), 'reports/random'), report));
+    await assertFails(setDoc(doc(as('ali'), 'reports/ali_b1'), { ...report, reason: 'x' }));
+    await assertFails(getDoc(doc(as('ali'), 'reports/ali_b1')));
+  });
+});
