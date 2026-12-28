@@ -17,6 +17,12 @@ class AuthService{
     static func getUserId(userId: String) -> DocumentReference{
         return storeRoot.collection("users").document(userId)
     }
+    /// Eski sürümler e-postayı herkesin okuyabildiği profil belgesine yazıyordu.
+    static func removeStoredEmail(userId: String, profile: [String: Any]) {
+        guard profile["email"] != nil else { return }
+        getUserId(userId: userId).updateData(["email": FieldValue.delete()])
+    }
+
     static func signUp(username :String, email: String, password:String,country: String, imageData: Data, onSuccess: @escaping (_ user: User) -> Void, onError: @escaping(_ errorMessage: String) -> Void) {
         Auth.auth().createUser(withEmail: email, password: password) {
             (authData, error) in
@@ -30,7 +36,7 @@ class AuthService{
             let metaData = StorageMetadata()
             metaData.contentType = "image/jpg"
             
-            StorageService.saveProfileImage(userId: userId, username: username, email: email, country: country, imageData: imageData, metaData: metaData, storageProfileImageRef: storageProfileUserId, onSuccess: onSuccess, onError: onError)
+            StorageService.saveProfileImage(userId: userId, username: username, country: country, imageData: imageData, metaData: metaData, storageProfileImageRef: storageProfileUserId, onSuccess: onSuccess, onError: onError)
         }
     }
     
@@ -103,7 +109,7 @@ class AuthService{
                 return
             }
             
-            let userData = User(uid: uid, email: "", username: username, profileImageUrl: profileImageUrl, country: country)
+            let userData = User(uid: uid, username: username, profileImageUrl: profileImageUrl, country: country)
             completion(.success(userData))
         }
     }
