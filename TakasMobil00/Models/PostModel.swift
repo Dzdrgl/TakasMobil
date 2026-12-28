@@ -7,7 +7,7 @@
 import Foundation
 
 class PostModel: Encodable, Decodable,Identifiable{
-    init(caption: String, likes: [String : Bool], geoLocation: String, description: String,ownerId: String, postId: String, username: String, profile: String, mediaUrl: String, date: Double, likeCount: Int, category: ListingCategory? = nil) {
+    init(caption: String, likes: [String : Bool], geoLocation: String, description: String,ownerId: String, postId: String, username: String, profile: String, mediaUrl: String, date: Double, likeCount: Int, category: ListingCategory? = nil, wantedCategories: [ListingCategory] = []) {
         self.caption = caption
         self.likes = likes
         self.geoLocation = geoLocation
@@ -20,6 +20,7 @@ class PostModel: Encodable, Decodable,Identifiable{
         self.date = date
         self.likeCount = likeCount
         self.category = category?.rawValue
+        self.wantedCategories = wantedCategories.map(\.rawValue)
     }
     
     var caption: String
@@ -36,12 +37,18 @@ class PostModel: Encodable, Decodable,Identifiable{
     // Eski ilanlarda bu alanlar yok, bu yüzden opsiyonel.
     var isTraded: Bool?
     var category: String?
+    var wantedCategories: [String]?
     
 }
 
 extension PostModel {
     var listingCategory: ListingCategory? {
         category.flatMap(ListingCategory.init(rawValue:))
+    }
+
+    /// İlan sahibinin karşılığında istediği kategoriler. Boşsa tercih belirtmemiştir.
+    var wantedListingCategories: [ListingCategory] {
+        (wantedCategories ?? []).compactMap(ListingCategory.init(rawValue:))
     }
 
     var tradeListing: TradeListing {

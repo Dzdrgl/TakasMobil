@@ -12,6 +12,7 @@ let package = Package(
             sources: [
                 "ListingCategory.swift",
                 "ListingFilter.swift",
+                "ListingMatcher.swift",
                 "PostModel.swift",
                 "TradeOffer.swift"
             ]
