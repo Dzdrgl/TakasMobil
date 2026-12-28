@@ -21,6 +21,23 @@ Built with **Swift**, **SwiftUI** and **Firebase**.
 3. The receiver accepts or rejects it, or the sender cancels it. Only pending offers can change.
 4. Accepting an offer updates the offer and both listings in a single Firestore transaction. The transaction first checks that both listings still exist and have not been traded, so a listing cannot be swapped twice.
 
+## Security
+
+The rules in [`firebase/`](firebase) enforce the swap flow on the server, so it does not rely on the app alone:
+
+- Profiles never contain an email address.
+- Users can only publish, delete and like as themselves.
+- Only the receiver can accept an offer, and a listing can only be marked as traded as part of an accepted offer.
+- Conversations are readable only by the two people in them.
+
+The rules are tested against the Firebase emulators (requires Node.js 24.12+ and Java 25+):
+
+```bash
+cd firebase
+npm ci
+npm test
+```
+
 ## Tech stack
 
 | Area | Technology |
@@ -42,6 +59,7 @@ TakasMobil00/
 ├── Services/     Firebase access: auth, posts, trades, chat, storage
 ├── Extensions/   Helpers and the image picker
 └── Style/        Shared styles
+firebase/         Security rules and their tests
 ```
 
 ## Getting started
@@ -58,7 +76,14 @@ TakasMobil00/
 
 2. In the [Firebase console](https://console.firebase.google.com), add an iOS app with the project's bundle identifier. Enable **Email/Password** sign-in, **Cloud Firestore** and **Storage**.
 3. Download `GoogleService-Info.plist` and place it in the repository root. Git ignores this file.
-4. Set Firestore and Storage security rules for your project. Signed-in users need access to `users`, `posts`, `allPosts`, `timeline`, `chats`, `messages` and `tradeOffers`. Likes and accepted offers also update listings owned by other users.
+4. Deploy the security rules:
+
+   ```bash
+   cd firebase
+   npm ci
+   npx firebase deploy --only firestore:rules,storage --project <your-project-id>
+   ```
+
 5. Open `TakasMobil00.xcworkspace` (not the `.xcodeproj`) and run the app.
 
 ## Screenshots
