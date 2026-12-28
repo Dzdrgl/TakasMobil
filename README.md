@@ -42,6 +42,7 @@ The rules in [`firebase/`](firebase) enforce the swap flow on the server, so it 
 - Profiles never contain an email address.
 - Users can only publish, delete and like as themselves.
 - Only the receiver can accept an offer, and a listing can only be marked as traded as part of an accepted offer.
+- Photos are limited in size, cannot be replaced, and can only be deleted by their owner.
 - Conversations are readable only by the two people in them.
 
 ## Tests
@@ -69,8 +70,7 @@ npm test
 | UI | SwiftUI, with UIKit for image picking |
 | Authentication | Firebase Authentication |
 | Database | Cloud Firestore (snapshot listeners, batched writes, transactions) |
-| Image storage | Firebase Storage |
-| Image loading | SDWebImageSwiftUI |
+| Photos | Resized on the device and stored in Firestore, so no paid plan is needed |
 | Dependencies | CocoaPods |
 
 ## Project structure
@@ -80,7 +80,7 @@ TakasMobil00/
 ├── App/          App entry point and root view
 ├── Core/         Screens: Authentication, Home, Trade, Chat, Profile, Search, UploadPost, TabBar
 ├── Models/       PostModel, ListingFilter, ListingMatcher, TradeOffer, User, Chat, Message
-├── Services/     Firebase access: auth, posts, trades, chat, storage
+├── Services/     Firebase access: auth, posts, trades, chat, photos
 ├── Extensions/   Helpers and the image picker
 └── Style/        Shared styles
 firebase/         Security rules and their tests
@@ -99,14 +99,14 @@ Tests/            Unit tests
    pod install
    ```
 
-2. In the [Firebase console](https://console.firebase.google.com), add an iOS app with the project's bundle identifier. Enable **Email/Password** sign-in, **Cloud Firestore** and **Storage**.
+2. In the [Firebase console](https://console.firebase.google.com), add an iOS app with the project's bundle identifier. Enable **Email/Password** sign-in and **Cloud Firestore**. The free Spark plan is enough.
 3. Download `GoogleService-Info.plist` and place it in the repository root. Git ignores this file.
 4. Deploy the security rules:
 
    ```bash
    cd firebase
    npm ci
-   npx firebase deploy --only firestore:rules,storage --project <your-project-id>
+   npx firebase deploy --only firestore:rules --project <your-project-id>
    ```
 
 5. Open `TakasMobil00.xcworkspace` (not the `.xcodeproj`) and run the app.
