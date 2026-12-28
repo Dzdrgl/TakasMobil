@@ -12,7 +12,7 @@ concurrency: testflight
 jobs:
   upload:
     name: Archive and upload
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 60
     env:
       # The image defaults to an older Xcode. App Store Connect needs the iOS 26 SDK.
