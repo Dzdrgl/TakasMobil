@@ -30,6 +30,7 @@ service cloud.firestore {
       allow create, update: if isUser(userId)
         && request.resource.data.uid == userId
         && !('email' in request.resource.data);
+      allow delete: if isUser(userId);
     }
 
     // ---- Listings (stored in three places) ----
@@ -160,6 +161,7 @@ service cloud.firestore {
 
     match /chats/{senderId}/chats/{recipientId}/conversation/{messageId} {
       allow read: if signedIn() && request.auth.uid in [senderId, recipientId];
+      allow delete: if isUser(senderId);
       allow create: if isUser(senderId)
         && request.resource.data.senderId == senderId
         && request.resource.data.recipientId == recipientId
@@ -169,6 +171,7 @@ service cloud.firestore {
     // Inbox previews: each user keeps one entry per person they talk to.
     match /messages/{ownerId}/messages/{peerId} {
       allow read: if isUser(ownerId);
+      allow delete: if signedIn() && request.auth.uid in [ownerId, peerId];
       allow create, update: if signedIn()
         && request.auth.uid in [ownerId, peerId]
         && request.resource.data.userId == peerId
