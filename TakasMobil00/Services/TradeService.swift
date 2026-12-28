@@ -83,7 +83,7 @@ class TradeService {
                 try requireAvailable(listings, in: transaction)
                 for listing in listings {
                     for ref in PostService.postReferences(ownerId: listing.ownerId, postId: listing.postId) {
-                        transaction.updateData(["isTraded": true], forDocument: ref)
+                        transaction.updateData(["isTraded": true, "tradeOfferId": offer.id], forDocument: ref)
                     }
                 }
             }
