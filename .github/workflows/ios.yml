@@ -1,0 +1,41 @@
+name: iOS build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build for simulator
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      # The real file is not in the repository. Compiling only needs one to exist.
+      - name: Create placeholder Firebase config
+        run: plutil -create xml1 GoogleService-Info.plist
+
+      - run: pod install
+
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -workspace TakasMobil00.xcworkspace \
+            -scheme TakasMobil00 \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            ONLY_ACTIVE_ARCH=YES ARCHS=arm64 \
+            | tee build.log | grep -E '(error|warning: unre|\*\* BUILD)' || {
+              tail -n 60 build.log
+              exit 1
+            }
