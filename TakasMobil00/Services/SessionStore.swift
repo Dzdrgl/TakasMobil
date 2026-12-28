@@ -7,7 +7,6 @@
 
 import Foundation
 import Combine
-import FirebaseStorage
 import FirebaseAuth
 
 class SessionStore: ObservableObject {

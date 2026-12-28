@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import SDWebImageSwiftUI
 
 struct EditProfileView: View {
     @Environment(\.dismiss) var dismiss
@@ -83,9 +82,7 @@ struct EditProfileView: View {
                 .resizable()
                 .scaledToFill()
         } else {
-            WebImage(url: URL(string: sessionStore.session?.profileImageUrl ?? ""))
-                .resizable()
-                .placeholder(Image(systemName: "person"))
+            StoredImage(id: sessionStore.session?.profileImageUrl ?? "", placeholder: "person")
                 .scaledToFill()
         }
     }
@@ -106,7 +103,7 @@ struct EditProfileView: View {
             return
         }
         isSaving = true
-        StorageService.editProfile(userId: user.uid, username: newUsername, country: country, imageData: imageData.isEmpty ? nil : imageData, onSuccess: { newImageUrl in
+        StorageService.editProfile(user: user, username: newUsername, country: country, imageData: imageData.isEmpty ? nil : imageData, onSuccess: { newImageUrl in
             var updatedUser = user
             updatedUser.username = newUsername
             updatedUser.country = country

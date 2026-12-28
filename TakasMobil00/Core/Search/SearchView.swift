@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import SDWebImageSwiftUI
 
 struct SearchView: View {
     private enum Scope: String, CaseIterable, Identifiable {
@@ -102,9 +101,7 @@ struct SearchView: View {
         List(filteredUsers, id: \.uid) { user in
             NavigationLink(destination: ProfileView(user: user)) {
                 HStack {
-                    WebImage(url: URL(string: user.profileImageUrl))
-                        .resizable()
-                        .placeholder(Image(systemName: "person"))
+                    StoredImage(id: user.profileImageUrl, placeholder: "person")
                         .scaledToFit()
                         .frame(width: 40, height: 40)
                         .clipShape(Circle())

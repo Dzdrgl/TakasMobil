@@ -5,8 +5,6 @@ target 'TakasMobil00' do
 
   pod 'FirebaseAuth', '~> 12.0'
   pod 'FirebaseFirestore', '~> 12.0'
-  pod 'FirebaseStorage', '~> 12.0'
-  pod 'SDWebImageSwiftUI', '~> 2.2'
 end
 
 post_install do |installer|
