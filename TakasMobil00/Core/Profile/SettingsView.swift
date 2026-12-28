@@ -9,6 +9,9 @@ import FirebaseAuth
 struct SettingsView: View {
     @State private var showAlert = false
     @State private var alertMessage = ""
+    @State private var confirmingDelete = false
+    @State private var password = ""
+    @State private var isDeleting = false
 
     private var email: String { Auth.auth().currentUser?.email ?? "" }
     private var version: String {
@@ -38,11 +41,47 @@ struct SettingsView: View {
                     Text(version).foregroundColor(.gray)
                 }
             }
+            Section {
+                Button("Hesabımı Sil", role: .destructive) { confirmingDelete = true }
+            }
+        }
+        .disabled(isDeleting)
+        .overlay {
+            if isDeleting {
+                ProgressView("Hesabın siliniyor...")
+                    .padding()
+                    .background(.regularMaterial)
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+            }
+        }
+        .navigationBarBackButtonHidden(isDeleting)
+        .alert("Hesabın silinsin mi?", isPresented: $confirmingDelete) {
+            SecureField("Şifre", text: $password)
+            Button("Kalıcı Olarak Sil", role: .destructive) { deleteAccount() }
+            Button("Vazgeç", role: .cancel) { password = "" }
+        } message: {
+            Text("Profilin, ilanların, fotoğrafların ve gönderdiğin mesajlar silinir. Bu işlem geri alınamaz. Onaylamak için şifreni gir.")
         }
         .navigationTitle("Ayarlar")
         .navigationBarTitleDisplayMode(.inline)
         .alert(alertMessage, isPresented: $showAlert) {
             Button("Tamam", role: .cancel) { }
+        }
+    }
+
+    private func deleteAccount() {
+        let enteredPassword = password
+        password = ""
+        isDeleting = true
+        Task { @MainActor in
+            do {
+                // Başarılı olunca oturum kapanır ve giriş ekranı açılır.
+                try await AccountService.deleteAccount(password: enteredPassword)
+            } catch {
+                alertMessage = AuthService.message(for: error)
+                showAlert = true
+            }
+            isDeleting = false
         }
     }
 
