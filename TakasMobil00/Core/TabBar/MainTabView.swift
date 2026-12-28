@@ -11,27 +11,27 @@ struct MainTabView: View {
     var body: some View {
         TabView{
             FeedView()
-                .tabItem{
-                    Image(systemName: "house")
+                .tabItem {
+                    Label("Ana Sayfa", systemImage: "house")
                 }
             SearchView()
-                .tabItem{
-                    Image(systemName: "magnifyingglass")
+                .tabItem {
+                    Label("Ara", systemImage: "magnifyingglass")
                 }
             UploadPostView()
-                .tabItem{
-                    Image(systemName: "plus.square")
+                .tabItem {
+                    Label("Yeni İlan", systemImage: "plus.square")
                 }
             ChatListView()
-                .tabItem{
-                    Image(systemName: "ellipsis.message")
+                .tabItem {
+                    Label("Sohbet", systemImage: "ellipsis.message")
                 }
             CurrentUserProfileView()
-                .tabItem{
-                    Image(systemName: "person")
+                .tabItem {
+                    Label("Profil", systemImage: "person")
                 }
         }
-        .accentColor(.white)
+        .tint(.blue)
     }
 }
 

@@ -89,7 +89,7 @@ struct CurrentUserProfileView: View {
                 
             }
             .background(gradient.opacity(0.2))
-            .navigationTitle("Profile")
+            .navigationTitle("Profil")
             .navigationBarTitleDisplayMode(.inline)
         }
         .onAppear(perform: loadUserData)

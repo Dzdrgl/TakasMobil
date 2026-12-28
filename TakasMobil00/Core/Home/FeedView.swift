@@ -26,7 +26,7 @@ struct FeedView: View {
                         
                     }
                 }
-                .navigationTitle("AnaSayfa")
+                .navigationTitle("Ana Sayfa")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar{
                     ToolbarItem(placement: .navigationBarLeading) {
