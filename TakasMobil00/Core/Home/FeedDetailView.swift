@@ -62,6 +62,11 @@ struct FeedDetailView: View {
                         .font(.footnote)
                         .foregroundColor(.gray)
                 }
+                if !post.wantedListingCategories.isEmpty {
+                    Text("Karşılığında: " + post.wantedListingCategories.map(\.title).joined(separator: ", "))
+                        .font(.footnote)
+                        .foregroundColor(.gray)
+                }
                 Text(post.description)
                     .padding(.top, 1)
                     .frame(maxWidth: .infinity, alignment: .leading)
