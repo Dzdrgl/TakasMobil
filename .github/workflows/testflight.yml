@@ -46,6 +46,19 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER"
 
+      # Firebase's prebuilt frameworks arrive signed by Google. The export keeps those
+      # signatures and App Store Connect rejects them, so let it sign everything itself.
+      - name: Remove third-party signatures
+        run: |
+          app="$RUNNER_TEMP/Takas.xcarchive/Products/Applications/TakasMobil00.app"
+          for framework in "$app"/Frameworks/*.framework; do
+            if codesign --display "$framework" 2> /dev/null; then
+              codesign --remove-signature "$framework"
+              echo "Removed signature: $(basename "$framework")"
+            fi
+          done
+          du -sh "$app"
+
       - name: Upload to TestFlight
         run: |
           options="$RUNNER_TEMP/ExportOptions.plist"
