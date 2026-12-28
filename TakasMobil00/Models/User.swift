@@ -8,10 +8,10 @@
 import Foundation
 
 
+// Herkese açık profil. E-posta burada tutulmaz, yalnızca Firebase Auth'ta durur.
 struct User: Encodable, Decodable, Identifiable, Hashable{
     var id = UUID()
     var uid:String
-    var email: String
     var username: String
     var profileImageUrl:String
     var country:String

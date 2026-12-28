@@ -21,6 +21,7 @@ class SessionStore: ObservableObject {
                 let firestoreUserId = AuthService.getUserId(userId: user.uid)
                 firestoreUserId.getDocument { document, error in
                     if let dict = document?.data() {
+                        AuthService.removeStoredEmail(userId: user.uid, profile: dict)
                         guard let decodedUser = try? User(fromDictionary: dict) else { return }
                         self.session = decodedUser
                     }
