@@ -70,7 +70,7 @@ npm test
 
 | Area | Technology |
 | --- | --- |
-| UI | SwiftUI, with UIKit for image picking |
+| UI | SwiftUI, with PhotosPicker for choosing photos |
 | Authentication | Firebase Authentication |
 | Database | Cloud Firestore (snapshot listeners, batched writes, transactions) |
 | Photos | Resized on the device and stored in Firestore, so no paid plan is needed |
@@ -84,8 +84,8 @@ TakasMobil00/
 ├── Core/         Screens: Authentication, Home, Trade, Chat, Profile, Search, UploadPost, TabBar
 ├── Models/       PostModel, ListingFilter, ListingMatcher, TradeOffer, User, Chat, Message
 ├── Services/     Firebase access: auth, posts, trades, chat, photos
-├── Extensions/   Helpers and the image picker
-└── Style/        Shared styles
+├── Extensions/   Helpers for dates, dictionaries and image compression
+└── Style/        Shared styles, stored images and the photo picker
 firebase/         Security rules and their tests
 Tests/            Unit tests
 ```

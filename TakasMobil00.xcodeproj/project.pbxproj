@@ -15,7 +15,6 @@
 		890B95822A456C3600B6A303 /* StorageService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 890B95812A456C3600B6A303 /* StorageService.swift */; };
 		890B95842A456C4600B6A303 /* AuthService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 890B95832A456C4600B6A303 /* AuthService.swift */; };
 		890B95902A456CFA00B6A303 /* ChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 890B958F2A456CFA00B6A303 /* ChatView.swift */; };
-		890B959A2A456D6B00B6A303 /* ImagePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 890B95992A456D6B00B6A303 /* ImagePicker.swift */; };
 		890B959D2A456DED00B6A303 /* LogInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 890B959C2A456DED00B6A303 /* LogInView.swift */; };
 		890B959F2A456E0100B6A303 /* SignUpView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 890B959E2A456E0100B6A303 /* SignUpView.swift */; };
 		890B95A12A456E6100B6A303 /* ForgetPassView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 890B95A02A456E6100B6A303 /* ForgetPassView.swift */; };
@@ -62,6 +61,7 @@
 		8A000000000000000000100F /* SafetyActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A000000000000000000000F /* SafetyActions.swift */; };
 		8A0000000000000000001010 /* BlockedUsersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A0000000000000000000010 /* BlockedUsersView.swift */; };
 		8A0000000000000000001011 /* AccountService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A0000000000000000000011 /* AccountService.swift */; };
+		8A0000000000000000001012 /* PhotoPickerButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A0000000000000000000012 /* PhotoPickerButton.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -75,7 +75,6 @@
 		890B95812A456C3600B6A303 /* StorageService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageService.swift; sourceTree = "<group>"; };
 		890B95832A456C4600B6A303 /* AuthService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthService.swift; sourceTree = "<group>"; };
 		890B958F2A456CFA00B6A303 /* ChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatView.swift; sourceTree = "<group>"; };
-		890B95992A456D6B00B6A303 /* ImagePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImagePicker.swift; sourceTree = "<group>"; };
 		890B959C2A456DED00B6A303 /* LogInView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogInView.swift; sourceTree = "<group>"; };
 		890B959E2A456E0100B6A303 /* SignUpView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignUpView.swift; sourceTree = "<group>"; };
 		890B95A02A456E6100B6A303 /* ForgetPassView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgetPassView.swift; sourceTree = "<group>"; };
@@ -124,6 +123,7 @@
 		8A000000000000000000000F /* SafetyActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafetyActions.swift; sourceTree = "<group>"; };
 		8A0000000000000000000010 /* BlockedUsersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockedUsersView.swift; sourceTree = "<group>"; };
 		8A0000000000000000000011 /* AccountService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountService.swift; sourceTree = "<group>"; };
+		8A0000000000000000000012 /* PhotoPickerButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoPickerButton.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -194,6 +194,7 @@
 		892B0D412A5C30CE0025F030 /* Style */ = {
 			isa = PBXGroup;
 			children = (
+				8A0000000000000000000012 /* PhotoPickerButton.swift */,
 				8A000000000000000000000C /* StoredImage.swift */,
 				892B0D422A5C30FE0025F030 /* CustomStyle.swift */,
 			);
@@ -257,7 +258,6 @@
 			children = (
 				8A000000000000000000000B /* ImageCompression.swift */,
 				890B957C2A456BE700B6A303 /* Extensions.swift */,
-				890B95992A456D6B00B6A303 /* ImagePicker.swift */,
 			);
 			path = Extensions;
 			sourceTree = "<group>";
@@ -481,6 +481,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				8A0000000000000000001012 /* PhotoPickerButton.swift in Sources */,
 				8A0000000000000000001011 /* AccountService.swift in Sources */,
 				8A0000000000000000001010 /* BlockedUsersView.swift in Sources */,
 				8A000000000000000000100F /* SafetyActions.swift in Sources */,
@@ -508,7 +509,6 @@
 				891C6D1A2A5B036C00BFD0A7 /* FeedDetailView.swift in Sources */,
 				895E495E2A4DD7910089BBB1 /* ProfileService.swift in Sources */,
 				89791BE72A5AE30E00B0A744 /* MainTabView.swift in Sources */,
-				890B959A2A456D6B00B6A303 /* ImagePicker.swift in Sources */,
 				891C6D102A5AE50300BFD0A7 /* ProfileView.swift in Sources */,
 				891652F92A5ED02300110D43 /* ChatListView.swift in Sources */,
 				891C6D202A5B228300BFD0A7 /* CurrentUserProfileView.swift in Sources */,
@@ -668,7 +668,6 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Takas;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.shopping";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "İlan ve profil fotoğrafı seçebilmen için kullanılır.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
@@ -722,7 +721,6 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Takas;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.shopping";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "İlan ve profil fotoğrafı seçebilmen için kullanılır.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
