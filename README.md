@@ -9,11 +9,12 @@ Built with **Swift**, **SwiftUI** and **Firebase**.
 ## Features
 
 - **Accounts:** sign up with a profile photo and city, sign in, and reset your password by email
-- **Listings:** publish items with a photo, title and description, browse the feed, and delete your own listings
+- **Listings:** publish items with a photo, title, category and description, browse the feed, and delete your own listings
 - **Swap offers:** offer one of your listings for another; the receiver can accept or reject, and the sender can cancel
 - **Live updates:** incoming and outgoing offers update in real time
 - **Messaging:** real-time one-to-one chat, started from a listing or a profile
-- **Favorites and search:** like listings, view them in one place, and find other users by name
+- **Search:** find listings by text, category and city, ignoring case and Turkish characters, or look up users by name
+- **Favorites:** like listings and view them in one place
 - **Profile:** edit your username, city and photo
 
 ## How swap offers work
@@ -67,7 +68,7 @@ npm test
 TakasMobil00/
 ├── App/          App entry point and root view
 ├── Core/         Screens: Authentication, Home, Trade, Chat, Profile, Search, UploadPost, TabBar
-├── Models/       User, PostModel, TradeOffer, Chat, Message
+├── Models/       PostModel, ListingFilter, TradeOffer, User, Chat, Message
 ├── Services/     Firebase access: auth, posts, trades, chat, storage
 ├── Extensions/   Helpers and the image picker
 └── Style/        Shared styles
