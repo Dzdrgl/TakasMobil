@@ -67,10 +67,12 @@ struct ProfileView: View {
         .navigationTitle("Profile")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar{
-            ToolbarItem(placement: .navigationBarTrailing) {
-                NavigationLink(destination: ChatView(user: user)) {
-                    Image(systemName: "arrow.up.message")
-                        .imageScale(.large)
+            if user.uid != Auth.auth().currentUser?.uid {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    NavigationLink(destination: ChatView(user: user)) {
+                        Image(systemName: "arrow.up.message")
+                            .imageScale(.large)
+                    }
                 }
             }
         }

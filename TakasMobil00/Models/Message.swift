@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import FirebaseAuth
 
 struct Message : Encodable, Decodable, Identifiable{
     var id = UUID()
@@ -16,6 +15,4 @@ struct Message : Encodable, Decodable, Identifiable{
     var userId: String
     var userName: String
     var profileUrl: String
-    var isCurrentUser: Bool{ return Auth.auth().currentUser!.uid == userId }
-    
 }
