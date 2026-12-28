@@ -6,12 +6,8 @@
 //
 
 import SwiftUI
-import FirebaseAuth
 struct CurrentUserProfileView: View {
     @EnvironmentObject var sessionStore: SessionStore
-    @State private var showingProfile = false
-    @State private var showingMyPost = false
-    @State private var userData: UserData?
     var gradient: LinearGradient{
         return LinearGradient(gradient: Gradient(colors: [Color.blue, Color.gray, Color.blue]), startPoint: .top, endPoint: .bottom)
     }
@@ -22,7 +18,7 @@ struct CurrentUserProfileView: View {
                 VStack {
                     HStack {
                         VStack {
-                            if let profileImageUrl = userData?.profileImageUrl {
+                            if let profileImageUrl = sessionStore.session?.profileImageUrl {
                                 StoredImage(id: profileImageUrl, placeholder: "person")
                                     .scaledToFill()
                                     .frame(width: 130, height: 130)
@@ -36,12 +32,12 @@ struct CurrentUserProfileView: View {
                             }
                     
                             VStack {
-                                if let username = userData?.username {
+                                if let username = sessionStore.session?.username {
                                     Text(username)
                                         .font(.title)
                                         .foregroundStyle(.black)
                                 }
-                                if let country = userData?.country {
+                                if let country = sessionStore.session?.country {
                                     Text(country)
                                         .font(.title3)
                                         .foregroundStyle(.black)
@@ -92,22 +88,5 @@ struct CurrentUserProfileView: View {
             .navigationTitle("Profil")
             .navigationBarTitleDisplayMode(.inline)
         }
-        .onAppear(perform: loadUserData)
-        .onChange(of: sessionStore.session) { _ in
-            loadUserData()
-        }
-    }
-
-    private func loadUserData() {
-        guard let userId = Auth.auth().currentUser?.uid else { return }
-        AuthService.getUserData(userId: userId) { result in
-            switch result {
-            case .success(let user):
-                userData = user
-            case .failure(let error):
-                print("Error retrieving user data: \(error.localizedDescription)")
-            }
-        }
     }
 }
-

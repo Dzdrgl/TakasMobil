@@ -94,51 +94,34 @@ class AuthService{
         }
     }
     
-    static func getUserData(userId: String, completion: @escaping (Result<UserData, Error>) -> Void) {
-        let userRef = storeRoot.collection("users").document(userId)
-        userRef.getDocument { (document, error) in
-            if let error = error {
-                completion(.failure(error))
-                return
-            }
-            
-            guard let document = document, document.exists,
-                  let country = document.data()?["country"] as? String,
-                  let username = document.data()?["username"] as? String,
-                  let profileImageUrl = document.data()?["profileImageUrl"] as? String else {
-                
-                let error = NSError(domain: "UserDataError", code: 0, userInfo: [NSLocalizedDescriptionKey: "Kullanici bilgileri bulunamadı."])
-                completion(.failure(error))
-                return
-            }
-            
-            let userData = UserData(profileImageUrl: profileImageUrl, username: username, country: country)
-            completion(.success(userData))
-        }
-    }
-    
+    // Firestore yanıtları ana iş parçacığında gelir; bu alanlara yalnızca oradan erişilir.
+    private static var profiles: [String: (user: User, loadedAt: Date)] = [:]
+    private static var waiting: [String: [(Result<User, Error>) -> Void]] = [:]
+
+    /// Profili 5 dakika bellekte tutar; aynı anda gelen istekler tek okumayı paylaşır.
     static func userData(userId: String, completion: @escaping (Result<User, Error>) -> Void) {
-        let userRef = storeRoot.collection("users").document(userId)
-        userRef.getDocument { (document, error) in
-            if let error = error {
-                completion(.failure(error))
-                return
+        if let cached = profiles[userId], Date().timeIntervalSince(cached.loadedAt) < 300 {
+            completion(.success(cached.user))
+            return
+        }
+        guard waiting[userId] == nil else {
+            waiting[userId]?.append(completion)
+            return
+        }
+        waiting[userId] = [completion]
+        getUserId(userId: userId).getDocument { document, error in
+            let result: Result<User, Error>
+            if let data = document?.data(), let user = try? User(fromDictionary: data) {
+                profiles[userId] = (user, Date())
+                result = .success(user)
+            } else {
+                result = .failure(error ?? NSError(domain: "UserDataError", code: 0, userInfo: [NSLocalizedDescriptionKey: "Kullanıcı bilgileri bulunamadı."]))
             }
-            
-            guard let document = document, document.exists,
-                  let uid = document.data()?["uid"] as? String,
-                  let country = document.data()?["country"] as? String,
-                  let username = document.data()?["username"] as? String,
-                  let profileImageUrl = document.data()?["profileImageUrl"] as? String else {
-                
-                let error = NSError(domain: "UserDataError", code: 0, userInfo: [NSLocalizedDescriptionKey: "Kullanici bilgileri bulunamadı."])
-                completion(.failure(error))
-                return
-            }
-            
-            let userData = User(uid: uid, username: username, profileImageUrl: profileImageUrl, country: country)
-            completion(.success(userData))
+            waiting.removeValue(forKey: userId)?.forEach { $0(result) }
         }
     }
-   
+
+    static func forgetProfile(userId: String) {
+        profiles[userId] = nil
+    }
 }

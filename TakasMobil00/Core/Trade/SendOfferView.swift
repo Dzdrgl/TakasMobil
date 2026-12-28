@@ -65,15 +65,18 @@ struct SendOfferView: View {
                 Text(error)
             }
         }
-        .onAppear(perform: loadMyPosts)
+        .task { await loadMyPosts() }
     }
 
-    private func loadMyPosts() {
+    private func loadMyPosts() async {
         guard let userId = Auth.auth().currentUser?.uid else { return }
-        PostService.loadUserPosts(userId: userId) { posts in
-            myPosts = posts.filter { $0.isTraded != true }
-            isLoading = false
+        do {
+            myPosts = try await PostService.userPosts(userId: userId).filter { $0.isTraded != true }
+        } catch {
+            self.error = "İlanların yüklenemedi."
+            showAlert = true
         }
+        isLoading = false
     }
 
     private func send() {

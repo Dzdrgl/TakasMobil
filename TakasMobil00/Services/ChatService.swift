@@ -67,7 +67,9 @@ class ChatService {
     }
     
     static func getConversations(senderId: String, recipientId: String, onSuccess: @escaping ([Chat]) -> Void, onError: @escaping (_ error: String) -> Void) -> ListenerRegistration {
-        return ChatService.conversation(senderId: senderId, recipientId: recipientId).addSnapshotListener { snapshot, error in
+        return ChatService.conversation(senderId: senderId, recipientId: recipientId)
+            .order(by: "timestamp").limit(toLast: 100)
+            .addSnapshotListener { snapshot, error in
             if let error = error {
                 onError(error.localizedDescription)
                 return

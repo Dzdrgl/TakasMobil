@@ -10,6 +10,7 @@ import FirebaseAuth
 struct MyPostView: View {
     
     @State private var posts: [PostModel] = []
+    @State private var isLoading = true
     @State private var postToDelete: PostModel?
     @State private var showDeleteAlert = false
     @State private var showErrorAlert = false
@@ -22,7 +23,9 @@ struct MyPostView: View {
     var body: some View {
         // swipeActions yalnızca List satırlarında çalışır.
         List {
-            if posts.isEmpty {
+            if isLoading {
+                ProgressView()
+            } else if posts.isEmpty {
                 Text("Henüz ilanın yok.")
                     .foregroundStyle(.gray)
             }
@@ -62,18 +65,17 @@ struct MyPostView: View {
         } message: {
             Text(error)
         }
-        .onAppear {
-            loadUserPosts()
-        }
+        .task { await loadUserPosts() }
     }
-    private func loadUserPosts() {
-        if let currentUser = Auth.auth().currentUser {
-            PostService.loadUserPosts(userId: currentUser.uid) { posts in
-                DispatchQueue.main.async {
-                    self.posts = posts
-                }
-            }
+    private func loadUserPosts() async {
+        guard let userId = Auth.auth().currentUser?.uid else { return }
+        do {
+            posts = try await PostService.userPosts(userId: userId).sorted { $0.date > $1.date }
+        } catch {
+            self.error = "İlanların yüklenemedi."
+            showErrorAlert = true
         }
+        isLoading = false
     }
     private func deletePost(post: PostModel) {
         PostService.deletePost(post: post, onSuccess: {

@@ -8,6 +8,13 @@ final class ListingMatcherTests: XCTestCase {
         ListingMatcher.suggestions(for: "ali", in: posts).map(\.id)
     }
 
+    func testCollectsWantedCategoriesOfOpenListings() {
+        let guitar = PostModel.sample(id: "guitar", category: .music, wants: [.sports, .toys])
+        let traded = PostModel.sample(id: "traded", category: .home, wants: [.clothing])
+        traded.isTraded = true
+        XCTAssertEqual(ListingMatcher.wantedCategories(in: [myPhone, guitar, traded]), [.books, .sports, .toys])
+    }
+
     func testSuggestsListingsBothSidesWant() throws {
         let book = PostModel.sample(id: "book", owner: "bora", category: .books, wants: [.electronics])
         let match = try XCTUnwrap(ListingMatcher.match(myPhone, with: book))

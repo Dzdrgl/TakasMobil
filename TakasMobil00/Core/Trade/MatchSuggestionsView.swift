@@ -31,19 +31,20 @@ struct MatchSuggestionsView: View {
         }
         .navigationTitle("Eşleşme Önerileri")
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear(perform: load)
+        .task { await load() }
     }
 
-    private func load() {
+    private func load() async {
         guard let userId = Auth.auth().currentUser?.uid else { return }
-        PostService.getAllPosts(onSuccess: { posts in
-            suggestions = ListingMatcher.suggestions(for: userId, in: posts)
+        do {
+            let mine = try await PostService.userPosts(userId: userId)
+            let theirs = try await PostService.posts(in: ListingMatcher.wantedCategories(in: mine))
+            suggestions = ListingMatcher.suggestions(for: userId, in: mine + theirs.filter { $0.ownerId != userId })
             error = nil
-            isLoading = false
-        }, onError: { message in
-            error = message
-            isLoading = false
-        })
+        } catch {
+            self.error = "Öneriler yüklenemedi."
+        }
+        isLoading = false
     }
 }
 

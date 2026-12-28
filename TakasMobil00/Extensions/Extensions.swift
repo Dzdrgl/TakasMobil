@@ -20,7 +20,7 @@ extension Encodable{
 
 extension Decodable{
     init(fromDictionary: Any) throws {
-        let data = try JSONSerialization.data(withJSONObject: fromDictionary, options: .prettyPrinted)
+        let data = try JSONSerialization.data(withJSONObject: fromDictionary)
         let decoder = JSONDecoder()
         self = try decoder.decode(Self.self, from: data )
     }
