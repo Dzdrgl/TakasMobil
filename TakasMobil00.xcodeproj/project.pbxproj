@@ -61,6 +61,7 @@
 		8A000000000000000000100E /* SafetyService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A000000000000000000000E /* SafetyService.swift */; };
 		8A000000000000000000100F /* SafetyActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A000000000000000000000F /* SafetyActions.swift */; };
 		8A0000000000000000001010 /* BlockedUsersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A0000000000000000000010 /* BlockedUsersView.swift */; };
+		8A0000000000000000001011 /* AccountService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A0000000000000000000011 /* AccountService.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -122,6 +123,7 @@
 		8A000000000000000000000E /* SafetyService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafetyService.swift; sourceTree = "<group>"; };
 		8A000000000000000000000F /* SafetyActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafetyActions.swift; sourceTree = "<group>"; };
 		8A0000000000000000000010 /* BlockedUsersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockedUsersView.swift; sourceTree = "<group>"; };
+		8A0000000000000000000011 /* AccountService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountService.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -174,6 +176,7 @@
 		890B957E2A456BEF00B6A303 /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				8A0000000000000000000011 /* AccountService.swift */,
 				8A000000000000000000000E /* SafetyService.swift */,
 				8A0000000000000000000002 /* TradeService.swift */,
 				890899522A5E06FE00FE7F76 /* SearchService.swift */,
@@ -478,6 +481,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				8A0000000000000000001011 /* AccountService.swift in Sources */,
 				8A0000000000000000001010 /* BlockedUsersView.swift in Sources */,
 				8A000000000000000000100F /* SafetyActions.swift in Sources */,
 				8A000000000000000000100E /* SafetyService.swift in Sources */,
