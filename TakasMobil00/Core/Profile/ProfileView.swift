@@ -57,14 +57,22 @@ struct ProfileView: View {
             }
             LazyVGrid(columns: gridItem) {
                 ForEach(userPosts, id: \.id) { post in
-                    StoredImage(id: post.mediaUrl, placeholder: "photo")
-                        .aspectRatio(contentMode: .fill)
-                        .clipped()
+                    NavigationLink(destination: FeedDetailView(post: post)) {
+                        Color.clear
+                            .aspectRatio(1, contentMode: .fit)
+                            .overlay {
+                                StoredImage(id: post.mediaUrl, placeholder: "photo")
+                                    .scaledToFill()
+                            }
+                            .clipped()
+                            .contentShape(Rectangle())
+                    }
+                    .accessibilityLabel(post.caption)
                 }
             }
         }
         .background(gradient.opacity(0.2))
-        .navigationTitle("Profile")
+        .navigationTitle("Profil")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar{
             if user.uid != Auth.auth().currentUser?.uid {

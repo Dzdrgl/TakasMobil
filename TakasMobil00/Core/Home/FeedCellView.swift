@@ -42,7 +42,7 @@ struct FeedCellView: View {
                         .font(.title3)
                     VStack {
                         Text(user?.country ?? "" )
-                        Text(Date(timeIntervalSince1970: post.date).timeAgo() + " önce")
+                        Text(Date(timeIntervalSince1970: post.date).timeAgo())
                             .font(.footnote)
                             .foregroundColor(.gray)
                     }

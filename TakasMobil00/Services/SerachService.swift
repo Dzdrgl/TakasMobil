@@ -12,14 +12,12 @@ class SearchService: ObservableObject{
     
     @Published var allUser: [User] = []
     
-    init() {
-        Task { try await fetchAllUsers() }
-    }
-    func  fetchAllUsers() async throws{
-        let allUser = try? await  ProfileService.getAllUser { result in
+    /// Yeni üyeler de görünsün diye ekran her açıldığında çağrılır.
+    func load() {
+        ProfileService.getAllUser { [weak self] result in
             switch result {
             case .success(let users):
-                self.allUser = users
+                self?.allUser = users
             case .failure(let error):
                 print("Error fetching users: \(error.localizedDescription)")
             }

@@ -23,6 +23,7 @@ class PostModel: Encodable, Decodable,Identifiable{
         self.wantedCategories = wantedCategories.map(\.rawValue)
     }
     
+    var id: String { postId }
     var caption: String
     var likes : [String : Bool]
     var geoLocation: String
