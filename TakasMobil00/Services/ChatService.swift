@@ -32,73 +32,41 @@ class ChatService: ObservableObject {
         return messagesCollection.document(senderId).collection("messages").document(recipientId)
     }
     
-    static func sendMessage(message: String, recipientId: String, recipientProfileUrl: String, recipientUsername: String, onSuccess: @escaping () -> Void, onError: @escaping (_ error: String) -> Void) {
-        guard let senderId = Auth.auth().currentUser?.uid,
-              let senderUsername = Auth.auth().currentUser?.displayName,
-              let senderProfileUrl = Auth.auth().currentUser?.photoURL else {
-            print("Sender information not found")
-            return
-        }
-        
-        let messageId = ChatService.conversation(senderId: senderId, recipientId: recipientId).document().documentID
-        
+    /// Mesaj ve iki gelen kutusu önizlemesi tek seferde yazılır.
+    static func sendMessage(_ text: String, from sender: User, to recipient: User, onSuccess: @escaping () -> Void, onError: @escaping (_ error: String) -> Void) {
+        let messageRef = conversation(senderId: sender.uid, recipientId: recipient.uid).document()
+        let timestamp = Date().timeIntervalSince1970
         let chat = Chat(
-            messageId: messageId,
-            textMessage: message,
-            senderProfileUrl: senderProfileUrl.absoluteString,
-            senderId: senderId,
-            senderUsername: senderUsername,
-            recipientProfileUrl: recipientProfileUrl,
-            recipientId: recipientId,
-            recipientUsername: recipientUsername,
-            timestamp: Date().timeIntervalSince1970,
+            messageId: messageRef.documentID,
+            textMessage: text,
+            senderProfileUrl: sender.profileImageUrl,
+            senderId: sender.uid,
+            senderUsername: sender.username,
+            recipientProfileUrl: recipient.profileImageUrl,
+            recipientId: recipient.uid,
+            recipientUsername: recipient.username,
+            timestamp: timestamp,
             isPhoto: false
         )
-        
-        guard let dict = try? chat.asDictionary() else {
-            print("Failed to convert chat to dictionary")
-            return
+        func preview(of user: User) -> Message {
+            Message(lastMessage: text, isPhoto: false, timestamp: timestamp, userId: user.uid, userName: user.username, profileUrl: user.profileImageUrl)
         }
-        
-        ChatService.conversation(senderId: senderId, recipientId: recipientId).document(messageId).setData(dict) { error in
-            if let error = error {
-                onError(error.localizedDescription)
-                return
-            }
-            
-            let senderMessage = Message(
-                lastMessage: message,
-                isPhoto: false,
-                timestamp: Date().timeIntervalSince1970,
-                userId: senderId,
-                userName: senderUsername,
-                profileUrl: senderProfileUrl.absoluteString
-            )
-            
-            guard let senderDict = try? senderMessage.asDictionary() else {
-                print("Failed to convert sender message to dictionary")
-                return
-            }
-            
-            let recipientMessage = Message(
-                lastMessage: message,
-                isPhoto: false,
-                timestamp: Date().timeIntervalSince1970,
-                userId: recipientId,
-                userName: recipientUsername,
-                profileUrl: recipientProfileUrl
-            )
-            
-            guard let recipientDict = try? recipientMessage.asDictionary() else {
-                print("Failed to convert recipient message to dictionary")
-                return
-            }
-            
+
+        do {
+            let batch = AuthService.storeRoot.batch()
+            batch.setData(try chat.asDictionary(), forDocument: messageRef)
             // Herkesin gelen kutusunda karşı tarafın bilgisi durur.
-            ChatService.messagesId(senderId: senderId, recipientId: recipientId).setData(recipientDict)
-            ChatService.messagesId(senderId: recipientId, recipientId: senderId).setData(senderDict)
-            
-            onSuccess()
+            batch.setData(try preview(of: recipient).asDictionary(), forDocument: messagesId(senderId: sender.uid, recipientId: recipient.uid))
+            batch.setData(try preview(of: sender).asDictionary(), forDocument: messagesId(senderId: recipient.uid, recipientId: sender.uid))
+            batch.commit { error in
+                if error != nil {
+                    onError("Mesaj gönderilemedi. Lütfen tekrar dene.")
+                } else {
+                    onSuccess()
+                }
+            }
+        } catch {
+            onError(error.localizedDescription)
         }
     }
     

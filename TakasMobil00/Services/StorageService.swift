@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import FirebaseAuth
 import FirebaseFirestore
 
 /// Fotoğrafları Firestore'da saklar. Cloud Storage ücretli plan istediği için kullanılmıyor.
@@ -35,11 +34,7 @@ class StorageService {
     }
 
     /// İlan ve fotoğrafı tek seferde yazılır; biri başarısız olursa hiçbiri kaydedilmez.
-    static func savePost(caption: String, geoLocation: String, description: String, category: ListingCategory, wantedCategories: [ListingCategory], imageData: Data, onSuccess: @escaping () -> Void, onError: @escaping (_ errorMessage: String) -> Void) {
-        guard let user = Auth.auth().currentUser else {
-            onError("Oturum bulunamadı.")
-            return
-        }
+    static func savePost(owner: User, caption: String, geoLocation: String, description: String, category: ListingCategory, wantedCategories: [ListingCategory], imageData: Data, onSuccess: @escaping () -> Void, onError: @escaping (_ errorMessage: String) -> Void) {
         guard let image = imageData.compressedForUpload() else {
             onError("Fotoğraf işlenemedi. Lütfen başka bir fotoğraf dene.")
             return
@@ -52,10 +47,10 @@ class StorageService {
             likes: [:],
             geoLocation: geoLocation,
             description: description,
-            ownerId: user.uid,
+            ownerId: owner.uid,
             postId: postId,
-            username: user.displayName ?? "",
-            profile: user.photoURL?.absoluteString ?? "",
+            username: owner.username,
+            profile: owner.profileImageUrl,
             mediaUrl: imageRef.documentID,
             date: Date().timeIntervalSince1970,
             likeCount: 0,
@@ -66,11 +61,11 @@ class StorageService {
         do {
             let fields = try post.asDictionary()
             let batch = AuthService.storeRoot.batch()
-            batch.setData(["ownerId": user.uid, "data": image], forDocument: imageRef)
-            for ref in PostService.postReferences(ownerId: user.uid, postId: postId) {
+            batch.setData(["ownerId": owner.uid, "data": image], forDocument: imageRef)
+            for ref in PostService.postReferences(ownerId: owner.uid, postId: postId) {
                 batch.setData(fields, forDocument: ref)
             }
-            batch.setData(fields, forDocument: PostService.TimelineUserId(userId: user.uid).collection("timeline").document(postId))
+            batch.setData(fields, forDocument: PostService.TimelineUserId(userId: owner.uid).collection("timeline").document(postId))
             batch.commit { error in
                 if let error = error {
                     onError(error.localizedDescription)
@@ -95,7 +90,13 @@ class StorageService {
             let batch = AuthService.storeRoot.batch()
             batch.setData(["ownerId": userId, "data": image], forDocument: imageRef)
             batch.setData(try user.asDictionary(), forDocument: AuthService.getUserId(userId: userId))
-            commitProfile(batch, username: username, imageId: imageRef.documentID, onSuccess: { onSuccess(user) }, onError: onError)
+            batch.commit { error in
+                if let error = error {
+                    onError(error.localizedDescription)
+                } else {
+                    onSuccess(user)
+                }
+            }
         } catch {
             onError(error.localizedDescription)
         }
@@ -119,12 +120,16 @@ class StorageService {
         }
         batch.updateData(fields, forDocument: AuthService.getUserId(userId: user.uid))
 
-        commitProfile(batch, username: username, imageId: newImageId, onSuccess: {
+        batch.commit { error in
+            if let error = error {
+                onError(error.localizedDescription)
+                return
+            }
             if newImageId != nil {
                 deleteImage(id: user.profileImageUrl)
             }
             onSuccess(newImageId)
-        }, onError: onError)
+        }
     }
 
     private static func deleteImage(id: String) {
@@ -132,31 +137,6 @@ class StorageService {
         images.document(id).delete { error in
             if let error = error {
                 print("Error deleting image: \(error.localizedDescription)")
-            }
-        }
-    }
-
-    /// Profil belgesini yazar, ardından Auth'taki adı ve fotoğrafı eşitler.
-    private static func commitProfile(_ batch: WriteBatch, username: String, imageId: String?, onSuccess: @escaping () -> Void, onError: @escaping (String) -> Void) {
-        guard let changeRequest = Auth.auth().currentUser?.createProfileChangeRequest() else {
-            onError("Oturum bulunamadı.")
-            return
-        }
-        changeRequest.displayName = username
-        if let imageId = imageId {
-            changeRequest.photoURL = URL(string: imageId)
-        }
-        batch.commit { error in
-            if let error = error {
-                onError(error.localizedDescription)
-                return
-            }
-            changeRequest.commitChanges { error in
-                if let error = error {
-                    onError(error.localizedDescription)
-                } else {
-                    onSuccess()
-                }
             }
         }
     }

@@ -198,8 +198,14 @@ struct UploadPostView: View {
             return
         }
 
+        guard let owner = sessionStore.session else {
+            self.error = "Oturum bulunamadı."
+            showAlert = true
+            return
+        }
+
         isUploading = true
-        StorageService.savePost(caption: caption, geoLocation: sessionStore.session?.country ?? "", description: description, category: category, wantedCategories: selectedWantedCategories, imageData: imageData, onSuccess: {
+        StorageService.savePost(owner: owner, caption: caption, geoLocation: owner.country, description: description, category: category, wantedCategories: selectedWantedCategories, imageData: imageData, onSuccess: {
             isUploading = false
             clear()
         }) { errorMessage in
