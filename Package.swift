@@ -1,0 +1,19 @@
+// swift-tools-version:5.9
+import PackageDescription
+
+// Builds the app's Firebase-free logic on its own, so it can be tested quickly
+// without Xcode, CocoaPods or a simulator. The app itself uses the workspace.
+let package = Package(
+    name: "TakasCore",
+    targets: [
+        .target(
+            name: "TakasCore",
+            path: "TakasMobil00/Models",
+            sources: [
+                "PostModel.swift",
+                "TradeOffer.swift"
+            ]
+        ),
+        .testTarget(name: "TakasCoreTests", dependencies: ["TakasCore"])
+    ]
+)
