@@ -1,0 +1,71 @@
+name: TestFlight
+
+# Started by hand from the Actions tab.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: testflight
+
+jobs:
+  upload:
+    name: Archive and upload
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Write credentials
+        env:
+          PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+          FIREBASE_PLIST: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST }}
+        run: |
+          for name in KEY_ID ISSUER_ID TEAM_ID PRIVATE_KEY FIREBASE_PLIST; do
+            [ -n "${!name}" ] || { echo "::error::Missing secret for $name"; exit 1; }
+          done
+          printf '%s\n' "$PRIVATE_KEY" > "$RUNNER_TEMP/key.p8"
+          printf '%s\n' "$FIREBASE_PLIST" > GoogleService-Info.plist
+          plutil -lint GoogleService-Info.plist
+
+      - run: pod install
+
+      - name: Archive
+        run: |
+          xcodebuild archive -quiet \
+            -workspace TakasMobil00.xcworkspace \
+            -scheme TakasMobil00 \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/Takas.xcarchive" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/key.p8" \
+            -authenticationKeyID "$KEY_ID" \
+            -authenticationKeyIssuerID "$ISSUER_ID" \
+            DEVELOPMENT_TEAM="$TEAM_ID" \
+            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER"
+
+      - name: Upload to TestFlight
+        run: |
+          options="$RUNNER_TEMP/ExportOptions.plist"
+          plutil -create xml1 "$options"
+          plutil -insert method -string app-store-connect "$options"
+          plutil -insert destination -string upload "$options"
+          plutil -insert signingStyle -string automatic "$options"
+          plutil -insert teamID -string "$TEAM_ID" "$options"
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/Takas.xcarchive" \
+            -exportOptionsPlist "$options" \
+            -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/key.p8" \
+            -authenticationKeyID "$KEY_ID" \
+            -authenticationKeyIssuerID "$ISSUER_ID"
+
+      - name: Remove credentials
+        if: always()
+        run: rm -f "$RUNNER_TEMP/key.p8" GoogleService-Info.plist
