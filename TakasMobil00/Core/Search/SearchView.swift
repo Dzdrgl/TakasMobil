@@ -9,65 +9,115 @@ import SwiftUI
 import SDWebImageSwiftUI
 
 struct SearchView: View {
+    private enum Scope: String, CaseIterable, Identifiable {
+        case listings = "İlanlar"
+        case users = "Kullanıcılar"
+        var id: String { rawValue }
+    }
+
     var gardient: LinearGradient{
         return LinearGradient(gradient: Gradient(colors: [Color.gray, Color.blue, Color.white, Color.green]), startPoint: .topLeading, endPoint: .bottomTrailing)
     }
-    
-    @StateObject var viewModel = SearchService()
-    
-    @State private var searchingText = ""
-    @State private var searchResults: [User] = []
-    private let gridItems: [GridItem] = [
-        GridItem(.flexible(), spacing: 1),
-    ]
-    
+
+    @StateObject private var users = SearchService()
+    @StateObject private var listings = ProfileService()
+    @State private var scope = Scope.listings
+    @State private var filter = ListingFilter()
+
+    private let cities = TemelVeriler().ilAdlari
+
+    private var filteredPosts: [PostModel] {
+        listings.updatedPosts.filter(filter.matches)
+    }
+
+    private var filteredUsers: [User] {
+        let text = filter.text.trimmingCharacters(in: .whitespaces)
+        guard !text.isEmpty else { return users.allUser }
+        return users.allUser.filter { $0.username.localizedCaseInsensitiveContains(text) }
+    }
+
     var body: some View {
-        NavigationView {
-            ScrollView {
-                LazyVGrid(columns: gridItems, spacing: 5) {
-                    ForEach(searchResults, id: \.self) { user in
-                        NavigationLink(destination: ProfileView(user: user)) {
-                            HStack {
-                                WebImage(url: URL(string: user.profileImageUrl))
-                                    .resizable()
-                                    .placeholder(Image(systemName: "person"))
-                                    .scaledToFit()
-                                    .frame(width: 40, height: 40)
-                                    .clipShape(Circle())
-                                    .shadow(color: .gray, radius: 3)
-                                
-                                VStack(alignment: .leading) {
-                                    Text(user.username)
-                                        .fontWeight(.semibold)
-                                    
-                                    Text(user.country)
-                                        .font(.footnote)
-                                    
-                                }
-                                Spacer()
-                            }
-                            .foregroundColor(.black)
-                            .padding(.horizontal)
-                        }
+        NavigationStack {
+            VStack {
+                Picker("Arama türü", selection: $scope) {
+                    ForEach(Scope.allCases) { scope in
+                        Text(scope.rawValue).tag(scope)
                     }
                 }
-                
-                .padding(.top, 10)
-                .searchable(text: $searchingText, prompt: "Ara...")
-                .onChange(of: searchingText) { newText in
-                    // Filter the allUser array based on the entered text
-                    if newText.isEmpty {
-                        searchResults = viewModel.allUser
-                    } else {
-                        searchResults = viewModel.allUser.filter { user in
-                            user.username.localizedCaseInsensitiveContains(newText)
-                        }
-                    }
+                .pickerStyle(.segmented)
+                .padding(.horizontal)
+
+                switch scope {
+                case .listings:
+                    filterBar
+                    listingResults
+                case .users:
+                    userResults
                 }
             }
+            .searchable(text: $filter.text, prompt: "Ara...")
             .background(gardient.opacity(0.5).blur(radius: 10).ignoresSafeArea(.all))
             .navigationTitle("Ara")
             .navigationBarTitleDisplayMode(.inline)
+            .onAppear {
+                listings.loadAllPosts()
+            }
         }
+    }
+
+    private var filterBar: some View {
+        HStack {
+            Picker("Kategori", selection: $filter.category) {
+                Text("Tüm kategoriler").tag(ListingCategory?.none)
+                ForEach(ListingCategory.allCases) { category in
+                    Text(category.title).tag(Optional(category))
+                }
+            }
+            Picker("Şehir", selection: $filter.city) {
+                Text("Tüm şehirler").tag(String?.none)
+                ForEach(cities, id: \.self) { city in
+                    Text(city).tag(Optional(city))
+                }
+            }
+        }
+        .pickerStyle(.menu)
+    }
+
+    private var listingResults: some View {
+        List {
+            if filteredPosts.isEmpty {
+                Text("Uygun ilan bulunamadı.")
+                    .foregroundColor(.gray)
+            }
+            ForEach(filteredPosts, id: \.postId) { post in
+                NavigationLink(destination: FeedDetailView(post: post)) {
+                    ListingRow(caption: post.caption, mediaUrl: post.mediaUrl)
+                }
+            }
+        }
+        .scrollContentBackground(.hidden)
+    }
+
+    private var userResults: some View {
+        List(filteredUsers, id: \.uid) { user in
+            NavigationLink(destination: ProfileView(user: user)) {
+                HStack {
+                    WebImage(url: URL(string: user.profileImageUrl))
+                        .resizable()
+                        .placeholder(Image(systemName: "person"))
+                        .scaledToFit()
+                        .frame(width: 40, height: 40)
+                        .clipShape(Circle())
+                        .shadow(color: .gray, radius: 3)
+                    VStack(alignment: .leading) {
+                        Text(user.username)
+                            .fontWeight(.semibold)
+                        Text(user.country)
+                            .font(.footnote)
+                    }
+                }
+            }
+        }
+        .scrollContentBackground(.hidden)
     }
 }

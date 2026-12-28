@@ -24,6 +24,7 @@ struct UploadPostView: View {
     
     @State private var caption = ""
     @State private var description = ""
+    @State private var category: ListingCategory?
     @State private var isUploading = false
     
     @State private var error: String = ""
@@ -61,6 +62,14 @@ struct UploadPostView: View {
                     .foregroundColor(.black)
                     .padding(.horizontal)
                 
+                Picker("Kategori", selection: $category) {
+                    Text("Kategori seçin").tag(ListingCategory?.none)
+                    ForEach(ListingCategory.allCases) { category in
+                        Text(category.title).tag(Optional(category))
+                    }
+                }
+                .pickerStyle(.menu)
+
                 Text("İlan Açıklaması")
                     .font(.title3)
                     .fontWeight(.semibold)
@@ -131,6 +140,7 @@ struct UploadPostView: View {
     func clear(){
         self.caption = ""
         self.description = ""
+        self.category = nil
         self.imageData = Data()
         self.postImage = nil
                             
@@ -150,8 +160,14 @@ struct UploadPostView: View {
             return
         }
 
+        guard let category = category else {
+            self.error = "Lütfen bir kategori seçin."
+            showAlert = true
+            return
+        }
+
         isUploading = true
-        PostService.uploadPost(caption: caption, geoLocation: sessionStore.session?.country ?? "", description: description, imageData: imageData, onSuccess: {
+        PostService.uploadPost(caption: caption, geoLocation: sessionStore.session?.country ?? "", description: description, category: category, imageData: imageData, onSuccess: {
             isUploading = false
             clear()
         }) { errorMessage in
