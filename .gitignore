@@ -1,0 +1,13 @@
+# macOS
+.DS_Store
+
+# Xcode
+xcuserdata/
+DerivedData/
+build/
+
+# CocoaPods (run `pod install`)
+Pods/
+
+# Firebase project configuration
+GoogleService-Info.plist

@@ -40,7 +40,11 @@ class StorageService{
             
             storagePostRef.downloadURL{ (url, error) in
                 
-                if let metaImageUrl  = url?.absoluteString {
+                guard let metaImageUrl = url?.absoluteString, let currentUser = Auth.auth().currentUser else {
+                    onError(error?.localizedDescription ?? "İlan yayınlanamadı.")
+                    return
+                }
+                do {
                     
                     let firestorePostRef = PostService.PostsUserId(userId: userId).collection("posts").document(postId)
                     
@@ -53,15 +57,15 @@ class StorageService{
                         description: description,
                         ownerId: userId,
                         postId: postId,
-                        username: Auth.auth().currentUser!.displayName!,
-                        profile: Auth.auth().currentUser!.photoURL!.absoluteString,
+                        username: currentUser.displayName ?? "",
+                        profile: currentUser.photoURL?.absoluteString ?? "",
                         mediaUrl: metaImageUrl,
                         date: Date().timeIntervalSince1970,
                         likeCount: 0
                     )
                     
                     
-                    guard let dict = try? post.asDictionary() else {return}
+                    let dict = try post.asDictionary()
                     
                     firestorePostRef.setData(dict){ (error) in
                         if error != nil{
@@ -74,6 +78,8 @@ class StorageService{
                         onSuccess()
                     }
                     
+                } catch {
+                    onError(error.localizedDescription)
                 }
             }
         }
@@ -123,35 +129,56 @@ class StorageService{
             
         }
     }
-    static func editProfile(userId: String, username: String,country:  String, imageData: Data, metaData: StorageMetadata, storageProfileImageRef: StorageReference, onError: @escaping(_ errorMessage: String)-> Void){
-        
-        storageProfileImageRef.putData(imageData, metadata: metaData){ (StorageMetadata, error) in
-            if error != nil{
-                onError(error!.localizedDescription)
+    /// `imageData` nil ise mevcut profil fotoğrafı korunur.
+    static func editProfile(userId: String, username: String, country: String, imageData: Data?, onSuccess: @escaping (_ profileImageUrl: String?) -> Void, onError: @escaping (_ errorMessage: String) -> Void) {
+        guard let imageData = imageData else {
+            saveProfileFields(userId: userId, username: username, country: country, photoURL: nil, onSuccess: onSuccess, onError: onError)
+            return
+        }
+        let imageRef = storageProfileId(userId: userId)
+        let metaData = StorageMetadata()
+        metaData.contentType = "image/jpg"
+        imageRef.putData(imageData, metadata: metaData) { _, error in
+            if let error = error {
+                onError(error.localizedDescription)
+                return
             }
-            
-            storageProfileImageRef.downloadURL { url, error in
-                if let metaImageUrl = url?.absoluteString{
-                    if let changeRequest = Auth.auth().currentUser?.createProfileChangeRequest(){
-                        changeRequest.photoURL = url
-                        changeRequest.displayName = username
-                        changeRequest.commitChanges{ error in
-                            if error != nil{
-                                onError(error!.localizedDescription)
-                                return
-                            }
-                        }
-                    }
-                    let fireStoreUserId = AuthService.getUserId(userId: userId)
-                    fireStoreUserId.updateData([
-                        "profileImageUrl" : metaImageUrl,
-                        "username" : username,
-                        "country" : country
-                    ])
+            imageRef.downloadURL { url, error in
+                guard let url = url else {
+                    onError(error?.localizedDescription ?? "Fotoğraf adresi alınamadı.")
+                    return
                 }
+                saveProfileFields(userId: userId, username: username, country: country, photoURL: url, onSuccess: onSuccess, onError: onError)
             }
         }
     }
+
+    private static func saveProfileFields(userId: String, username: String, country: String, photoURL: URL?, onSuccess: @escaping (_ profileImageUrl: String?) -> Void, onError: @escaping (_ errorMessage: String) -> Void) {
+        guard let changeRequest = Auth.auth().currentUser?.createProfileChangeRequest() else {
+            onError("Oturum bulunamadı.")
+            return
+        }
+        changeRequest.displayName = username
+        var fields: [String: Any] = ["username": username, "country": country]
+        if let photoURL = photoURL {
+            changeRequest.photoURL = photoURL
+            fields["profileImageUrl"] = photoURL.absoluteString
+        }
+        changeRequest.commitChanges { error in
+            if let error = error {
+                onError(error.localizedDescription)
+                return
+            }
+            AuthService.getUserId(userId: userId).updateData(fields) { error in
+                if let error = error {
+                    onError(error.localizedDescription)
+                    return
+                }
+                onSuccess(photoURL?.absoluteString)
+            }
+        }
+    }
+
     static func saveChatImage(imageData: Data, onSuccess: @escaping (URL) -> Void, onError: @escaping (Error) -> Void) {
         let chatImageId = UUID().uuidString
         let chatImageRef = storageChatId(chatId: chatImageId)

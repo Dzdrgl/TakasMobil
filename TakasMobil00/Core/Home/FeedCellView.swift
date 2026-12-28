@@ -30,7 +30,7 @@ struct FeedCellView: View {
             HStack {
                 if let unwrappedUser = user {
                     NavigationLink(destination: ProfileView(user: unwrappedUser)) {
-                        WebImage(url: URL(string: post.profile))
+                        WebImage(url: URL(string: unwrappedUser.profileImageUrl))
                             .resizable()
                             .placeholder(Image(systemName: "person.fill"))
                             .scaledToFit()
@@ -41,7 +41,7 @@ struct FeedCellView: View {
                 }
                 Spacer()
                 VStack {
-                    Text(post.username)
+                    Text(user?.username ?? post.username)
                         .font(.title3)
                     VStack {
                         Text(user?.country ?? "" )

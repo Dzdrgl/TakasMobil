@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct UploadPostView: View {
+    @EnvironmentObject var sessionStore: SessionStore
     var gradient: LinearGradient{
         return LinearGradient(gradient: Gradient(colors: [Color.green, Color.gray, Color.green]), startPoint: .top, endPoint: .bottom)
     }
@@ -23,7 +24,7 @@ struct UploadPostView: View {
     
     @State private var caption = ""
     @State private var description = ""
-    @State private var country = ""
+    @State private var isUploading = false
     
     @State private var error: String = ""
     @State private var showAlert = false
@@ -74,13 +75,19 @@ struct UploadPostView: View {
                 Button(action: {
                     uploadPost()
                 }) {
-                    Text("Yayinla")
+                    Text(isUploading ? "Yayınlanıyor..." : "Yayınla")
                         .padding()
                         .frame(width: 150)
                         .foregroundColor(.blue)
                         .background(Color.green.opacity(0.4))
                 }
                 .clipShape(Capsule())
+                .disabled(isUploading)
+                .alert("Hata", isPresented: $showAlert) {
+                    Button("Tamam", role: .cancel) { }
+                } message: {
+                    Text(error)
+                }
                 
                 Spacer()
             }
@@ -140,18 +147,17 @@ struct UploadPostView: View {
         if let error = errorCheck() {
             self.error = error
             showAlert = true
-            clear()
             return
         }
-        PostService.uploadPost(caption: caption, geoLocation: country, description: description, imageData: imageData, onSuccess:{
+
+        isUploading = true
+        PostService.uploadPost(caption: caption, geoLocation: sessionStore.session?.country ?? "", description: description, imageData: imageData, onSuccess: {
+            isUploading = false
             clear()
-            
-        }){ errorMessage in
+        }) { errorMessage in
+            isUploading = false
             self.error = errorMessage
             showAlert = true
-            return
         }
-
     }
 }
-

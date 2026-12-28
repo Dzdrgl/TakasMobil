@@ -48,6 +48,12 @@
 		89E6106A2A64273F00B9D940 /* PostChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89E610692A64273F00B9D940 /* PostChatView.swift */; };
 		89E93BEE2A60735C006A771D /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 89E93BED2A60735C006A771D /* GoogleService-Info.plist */; };
 		B1253B5824EE944D023119A8 /* Pods_TakasMobil00.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8CBB6362B60007817F2A9343 /* Pods_TakasMobil00.framework */; };
+		8A0000000000000000001001 /* TradeOffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A0000000000000000000001 /* TradeOffer.swift */; };
+		8A0000000000000000001002 /* TradeService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A0000000000000000000002 /* TradeService.swift */; };
+		8A0000000000000000001003 /* SendOfferView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A0000000000000000000003 /* SendOfferView.swift */; };
+		8A0000000000000000001004 /* TradeOffersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A0000000000000000000004 /* TradeOffersView.swift */; };
+		8A0000000000000000001005 /* FavoritesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A0000000000000000000005 /* FavoritesView.swift */; };
+		8A0000000000000000001006 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A0000000000000000000006 /* SettingsView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -96,6 +102,12 @@
 		89E93BED2A60735C006A771D /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		89ED07662A60673300C91F43 /* TakasMobil00.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = TakasMobil00.entitlements; sourceTree = "<group>"; };
 		8CBB6362B60007817F2A9343 /* Pods_TakasMobil00.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_TakasMobil00.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		8A0000000000000000000001 /* TradeOffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TradeOffer.swift; sourceTree = "<group>"; };
+		8A0000000000000000000002 /* TradeService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TradeService.swift; sourceTree = "<group>"; };
+		8A0000000000000000000003 /* SendOfferView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SendOfferView.swift; sourceTree = "<group>"; };
+		8A0000000000000000000004 /* TradeOffersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TradeOffersView.swift; sourceTree = "<group>"; };
+		8A0000000000000000000005 /* FavoritesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesView.swift; sourceTree = "<group>"; };
+		8A0000000000000000000006 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -131,6 +143,7 @@
 		890B95762A456B9300B6A303 /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				8A0000000000000000000001 /* TradeOffer.swift */,
 				893F9DE92A4864AB0017B629 /* Message.swift */,
 				894BE4D72A4DD9BD00658410 /* Chat.swift */,
 				893F9DEB2A48E92E0017B629 /* PostModel.swift */,
@@ -143,6 +156,7 @@
 		890B957E2A456BEF00B6A303 /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				8A0000000000000000000002 /* TradeService.swift */,
 				890899522A5E06FE00FE7F76 /* SerachService.swift */,
 				893F9DE72A4839FC0017B629 /* ChatService.swift */,
 				89B37D632A4F2B5B0033FFC0 /* PostCardService.swift */,
@@ -229,6 +243,7 @@
 		89791BDE2A5ACB6900B0A744 /* Core */ = {
 			isa = PBXGroup;
 			children = (
+				8A0000000000000000000100 /* Trade */,
 				89791BDF2A5AE1A800B0A744 /* Authentication */,
 				89791BE02A5AE1D800B0A744 /* Home */,
 				89791BE82A5AE34300B0A744 /* Chat */,
@@ -263,6 +278,8 @@
 		89791BE12A5AE1DB00B0A744 /* Profile */ = {
 			isa = PBXGroup;
 			children = (
+				8A0000000000000000000005 /* FavoritesView.swift */,
+				8A0000000000000000000006 /* SettingsView.swift */,
 				891C6D0F2A5AE50300BFD0A7 /* ProfileView.swift */,
 				891C6D1F2A5B228300BFD0A7 /* CurrentUserProfileView.swift */,
 				891C6D112A5AF19200BFD0A7 /* MyPostView.swift */,
@@ -303,6 +320,15 @@
 				89E610692A64273F00B9D940 /* PostChatView.swift */,
 			);
 			path = Chat;
+			sourceTree = "<group>";
+		};
+		8A0000000000000000000100 /* Trade */ = {
+			isa = PBXGroup;
+			children = (
+				8A0000000000000000000003 /* SendOfferView.swift */,
+				8A0000000000000000000004 /* TradeOffersView.swift */,
+			);
+			path = Trade;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -423,6 +449,12 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				8A0000000000000000001001 /* TradeOffer.swift in Sources */,
+				8A0000000000000000001002 /* TradeService.swift in Sources */,
+				8A0000000000000000001003 /* SendOfferView.swift in Sources */,
+				8A0000000000000000001004 /* TradeOffersView.swift in Sources */,
+				8A0000000000000000001005 /* FavoritesView.swift in Sources */,
+				8A0000000000000000001006 /* SettingsView.swift in Sources */,
 				891C6D182A5AF52500BFD0A7 /* FeedCellView.swift in Sources */,
 				890B959D2A456DED00B6A303 /* LogInView.swift in Sources */,
 				890B957D2A456BE700B6A303 /* Extensions.swift in Sources */,

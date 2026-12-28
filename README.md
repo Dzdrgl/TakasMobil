@@ -1,10 +1,70 @@
-## TakasMobil
-My first ios app.
+# TakasMobil
 
-Takas Mobile app boasts a minimalist design, featuring a dominant color scheme of green, white, and blue. Upon launching the app, users are greeted with the prominently displayed "Takas" inscription set against a green backdrop, articulating the app's name and focus vividly. Essential to realizing the core functionalities of the Takas Mobile app are the user login and registration interfaces. These interfaces play a pivotal role, ensuring user identification, managing data flow, and overseeing interactions between users and the database.
+TakasMobil is an iOS app for swapping second-hand items. Users publish listings with a photo, offer one of their own listings in exchange for someone else's, and chat to agree on the details. *Takas* is Turkish for "swap", and the app's interface is in Turkish.
 
-<img width="475" alt="login" src="https://github.com/Dzdrgl/TakasMobil/assets/65073963/43c615dd-e6f4-4333-84f5-6dcc84fa2a9b">
-<img width="479" alt="my_posts" src="https://github.com/Dzdrgl/TakasMobil/assets/65073963/51a4da2b-049e-4622-ba56-4131dd889abc">
-<img width="475" alt="pasword_reset_kode" src="https://github.com/Dzdrgl/TakasMobil/assets/65073963/d6199388-4a7e-45af-a12a-1d495550f61c">
+Built with **Swift**, **SwiftUI** and **Firebase**.
 
-<img width="469" alt="signup_error" src="https://github.com/Dzdrgl/TakasMobil/assets/65073963/fd10e234-ea4d-4358-9ea0-90ffc604d5a3">
+## Features
+
+- **Accounts:** sign up with a profile photo and city, sign in, and reset your password by email
+- **Listings:** publish items with a photo, title and description, browse the feed, and delete your own listings
+- **Swap offers:** offer one of your listings for another; the receiver can accept or reject, and the sender can cancel
+- **Live updates:** incoming and outgoing offers update in real time
+- **Messaging:** real-time one-to-one chat, started from a listing or a profile
+- **Favorites and search:** like listings, view them in one place, and find other users by name
+- **Profile:** edit your username, city and photo
+
+## How swap offers work
+
+1. The sender opens a listing and picks one of their own listings to offer.
+2. The offer is stored as `pending` in the `tradeOffers` collection. The document ID is built from the two listing IDs, so the same offer cannot be pending twice.
+3. The receiver accepts or rejects it, or the sender cancels it. Only pending offers can change.
+4. Accepting an offer updates the offer and both listings in a single Firestore transaction. The transaction first checks that both listings still exist and have not been traded, so a listing cannot be swapped twice.
+
+## Tech stack
+
+| Area | Technology |
+| --- | --- |
+| UI | SwiftUI, with UIKit for image picking |
+| Authentication | Firebase Authentication |
+| Database | Cloud Firestore (snapshot listeners, batched writes, transactions) |
+| Image storage | Firebase Storage |
+| Image loading | SDWebImageSwiftUI |
+| Dependencies | CocoaPods |
+
+## Project structure
+
+```
+TakasMobil00/
+├── App/          App entry point and root view
+├── Core/         Screens: Authentication, Home, Trade, Chat, Profile, Search, UploadPost, TabBar
+├── Models/       User, PostModel, TradeOffer, Chat, Message
+├── Services/     Firebase access: auth, posts, trades, chat, storage
+├── Extensions/   Helpers and the image picker
+└── Style/        Shared styles
+```
+
+## Getting started
+
+**Requirements:** Xcode, CocoaPods, an iOS 16.0+ device or simulator, and a Firebase project.
+
+1. Clone the repository and install the dependencies:
+
+   ```bash
+   git clone https://github.com/Dzdrgl/TakasMobil.git
+   cd TakasMobil
+   pod install
+   ```
+
+2. In the [Firebase console](https://console.firebase.google.com), add an iOS app with the project's bundle identifier. Enable **Email/Password** sign-in, **Cloud Firestore** and **Storage**.
+3. Download `GoogleService-Info.plist` and place it in the repository root. Git ignores this file.
+4. Set Firestore and Storage security rules for your project. Signed-in users need access to `users`, `posts`, `allPosts`, `timeline`, `chats`, `messages` and `tradeOffers`. Likes and accepted offers also update listings owned by other users.
+5. Open `TakasMobil00.xcworkspace` (not the `.xcodeproj`) and run the app.
+
+## Screenshots
+
+<img width="240" alt="Login screen" src="https://github.com/Dzdrgl/TakasMobil/assets/65073963/43c615dd-e6f4-4333-84f5-6dcc84fa2a9b"> <img width="240" alt="Password reset screen" src="https://github.com/Dzdrgl/TakasMobil/assets/65073963/d6199388-4a7e-45af-a12a-1d495550f61c"> <img width="240" alt="Sign-up validation" src="https://github.com/Dzdrgl/TakasMobil/assets/65073963/fd10e234-ea4d-4358-9ea0-90ffc604d5a3">
+
+## License
+
+See [LICENSE](LICENSE).

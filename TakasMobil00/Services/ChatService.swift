@@ -94,16 +94,17 @@ class ChatService: ObservableObject {
                 return
             }
             
-            ChatService.messagesId(senderId: senderId, recipientId: recipientId).setData(senderDict)
-            ChatService.messagesId(senderId: recipientId, recipientId: senderId).setData(recipientDict)
+            // Herkesin gelen kutusunda karşı tarafın bilgisi durur.
+            ChatService.messagesId(senderId: senderId, recipientId: recipientId).setData(recipientDict)
+            ChatService.messagesId(senderId: recipientId, recipientId: senderId).setData(senderDict)
             
             onSuccess()
         }
     }
     
     @MainActor
-    static func getConversations(senderId: String, recipientId: String, onSuccess: @escaping ([Chat]) -> Void, onError: @escaping (_ error: String) -> Void) {
-        ChatService.conversation(senderId: senderId, recipientId: recipientId).addSnapshotListener { snapshot, error in
+    static func getConversations(senderId: String, recipientId: String, onSuccess: @escaping ([Chat]) -> Void, onError: @escaping (_ error: String) -> Void) -> ListenerRegistration {
+        return ChatService.conversation(senderId: senderId, recipientId: recipientId).addSnapshotListener { snapshot, error in
             if let error = error {
                 onError(error.localizedDescription)
                 return
@@ -128,38 +129,66 @@ class ChatService: ObservableObject {
 
 
     
-    func getMessages(onSuccess: @escaping([Message]) -> Void, onError: @escaping(_ error: String) -> Void, newMessage: @escaping (Message) -> Void, listener: @escaping(_ listenerHandle: ListenerRegistration) -> Void) {
-        
-        let listenerMessage = ChatService.userMessages(userId: Auth.auth().currentUser!.uid).order(by: "timestamp", descending: true).addSnapshotListener { qs, error in
-            
-            guard let snapshot = qs else {
+    /// Gelen kutusunu dinler. Belge kimliği karşı tarafın uid'sidir.
+    static func listenInbox(userId: String, onChange: @escaping ([(userId: String, message: Message)]) -> Void, onError: @escaping (_ error: String) -> Void) -> ListenerRegistration {
+        userMessages(userId: userId).order(by: "timestamp", descending: true).addSnapshotListener { snapshot, error in
+            guard let snapshot = snapshot else {
                 onError(error?.localizedDescription ?? "Unknown error occurred.")
                 return
             }
-            
-            var messages: [Message] = []
-            
-            snapshot.documentChanges.forEach { (diff) in
-                if diff.type == .added {
-                    let dict = diff.document.data()
-                    guard let decoded = try? Message.init(fromDictionary: dict)else {
-                        return
-                    }
-                    
-                    newMessage(decoded)
-                    messages.append(decoded)
-                }
-                if diff.type == .modified {
-                    print("Modified")
-                }
-                if diff.type == .removed {
-                    print("Removed")
+            onChange(snapshot.documents.compactMap { document in
+                guard let message = try? Message(fromDictionary: document.data()) else { return nil }
+                return (userId: document.documentID, message: message)
+            })
+        }
+    }
+}
+
+struct ChatPreview: Identifiable {
+    var user: User
+    var message: Message
+    var id: String { user.uid }
+}
+
+class ChatInbox: ObservableObject {
+    @Published var previews: [ChatPreview] = []
+    @Published var errorMessage: String?
+
+    private var entries: [(userId: String, message: Message)] = []
+    private var users: [String: User] = [:]
+    private var listener: ListenerRegistration?
+
+    func start() {
+        guard listener == nil, let userId = Auth.auth().currentUser?.uid else { return }
+        listener = ChatService.listenInbox(userId: userId, onChange: { [weak self] entries in
+            self?.errorMessage = nil
+            self?.entries = entries
+            self?.loadMissingUsers()
+            self?.rebuild()
+        }, onError: { [weak self] error in
+            self?.errorMessage = error
+        })
+    }
+
+    func stop() {
+        listener?.remove()
+        listener = nil
+    }
+
+    private func loadMissingUsers() {
+        for entry in entries where users[entry.userId] == nil {
+            AuthService.userData(userId: entry.userId) { [weak self] result in
+                if case .success(let user) = result {
+                    self?.users[entry.userId] = user
+                    self?.rebuild()
                 }
             }
-            
-            onSuccess(messages)
         }
-        
-        listener(listenerMessage)
+    }
+
+    private func rebuild() {
+        previews = entries.compactMap { entry in
+            users[entry.userId].map { ChatPreview(user: $0, message: entry.message) }
+        }
     }
 }

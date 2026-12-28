@@ -32,7 +32,13 @@ class PostModel: Encodable, Decodable,Identifiable{
     var mediaUrl: String
     var date: Double
     var likeCount: Int
+    // Eski ilanlarda bu alan yok, bu yüzden opsiyonel.
+    var isTraded: Bool?
     
 }
 
-
+extension PostModel {
+    var tradeListing: TradeListing {
+        TradeListing(postId: postId, ownerId: ownerId, username: username, caption: caption, mediaUrl: mediaUrl)
+    }
+}

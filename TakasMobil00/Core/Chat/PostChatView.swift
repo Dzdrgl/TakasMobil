@@ -20,7 +20,7 @@ struct PostChatView: View {
     @State private var message: String = ""
     @State private var chats: [Chat] = []
     @State private var recipientChats: [Chat] = []
-    @State private var listener: ListenerRegistration?
+    @State private var listeners: [ListenerRegistration] = []
     @State private var allChat: [Chat] = []
     
     var body: some View {
@@ -96,6 +96,7 @@ struct PostChatView: View {
         .navigationBarBackButtonHidden(true)
         .navigationBarHidden(true)
         .onAppear {
+            stopListeningForMessages()
             loadUserChats(senderId: Auth.auth().currentUser!.uid, recipientId: user.uid)
             loadRecipientChats(senderId: user.uid, recipientId: Auth.auth().currentUser!.uid)
         }
@@ -106,21 +107,23 @@ struct PostChatView: View {
     
     
     @MainActor func loadUserChats(senderId: String, recipientId: String) {
-        ChatService.getConversations(senderId: senderId, recipientId: recipientId) { chats in
+        let listener = ChatService.getConversations(senderId: senderId, recipientId: recipientId) { chats in
             self.chats = chats
             updateAllChat()
         } onError: { error in
             print(error)
         }
+        listeners.append(listener)
     }
     
     @MainActor func loadRecipientChats(senderId: String, recipientId: String) {
-        ChatService.getConversations(senderId: senderId, recipientId: recipientId) { chats in
+        let listener = ChatService.getConversations(senderId: senderId, recipientId: recipientId) { chats in
             self.recipientChats = chats
             updateAllChat()
         } onError: { error in
             print(error)
         }
+        listeners.append(listener)
     }
     
     func updateAllChat() {
@@ -128,19 +131,9 @@ struct PostChatView: View {
     }
     
     func sendMessage() {
-        guard !message.isEmpty, let currentUser = Auth.auth().currentUser else {
+        guard !message.isEmpty, Auth.auth().currentUser != nil else {
             return
         }
-        
-        // Append the new message to the existing array
-        let newMessage = Message(
-            lastMessage: message,
-            isPhoto: false,
-            timestamp: Date().timeIntervalSince1970,
-            userId: currentUser.uid,
-            userName: currentUser.displayName ?? "",
-            profileUrl: currentUser.photoURL?.absoluteString ?? ""
-        )
         
         ChatService.sendMessage(
             message: message,
@@ -157,7 +150,8 @@ struct PostChatView: View {
     }
     
     func stopListeningForMessages() {
-        listener?.remove()
+        listeners.forEach { $0.remove() }
+        listeners = []
     }
 }
 
