@@ -56,6 +56,8 @@
 		8A0000000000000000001006 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A0000000000000000000006 /* SettingsView.swift */; };
 		8A0000000000000000001007 /* ListingCategory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A0000000000000000000007 /* ListingCategory.swift */; };
 		8A0000000000000000001008 /* ListingFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A0000000000000000000008 /* ListingFilter.swift */; };
+		8A0000000000000000001009 /* ListingMatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A0000000000000000000009 /* ListingMatcher.swift */; };
+		8A000000000000000000100A /* MatchSuggestionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A000000000000000000000A /* MatchSuggestionsView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -112,6 +114,8 @@
 		8A0000000000000000000006 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		8A0000000000000000000007 /* ListingCategory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListingCategory.swift; sourceTree = "<group>"; };
 		8A0000000000000000000008 /* ListingFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListingFilter.swift; sourceTree = "<group>"; };
+		8A0000000000000000000009 /* ListingMatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListingMatcher.swift; sourceTree = "<group>"; };
+		8A000000000000000000000A /* MatchSuggestionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchSuggestionsView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -147,6 +151,7 @@
 		890B95762A456B9300B6A303 /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				8A0000000000000000000009 /* ListingMatcher.swift */,
 				8A0000000000000000000008 /* ListingFilter.swift */,
 				8A0000000000000000000007 /* ListingCategory.swift */,
 				8A0000000000000000000001 /* TradeOffer.swift */,
@@ -331,6 +336,7 @@
 		8A0000000000000000000100 /* Trade */ = {
 			isa = PBXGroup;
 			children = (
+				8A000000000000000000000A /* MatchSuggestionsView.swift */,
 				8A0000000000000000000003 /* SendOfferView.swift */,
 				8A0000000000000000000004 /* TradeOffersView.swift */,
 			);
@@ -455,6 +461,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				8A000000000000000000100A /* MatchSuggestionsView.swift in Sources */,
+				8A0000000000000000001009 /* ListingMatcher.swift in Sources */,
 				8A0000000000000000001008 /* ListingFilter.swift in Sources */,
 				8A0000000000000000001007 /* ListingCategory.swift in Sources */,
 				8A0000000000000000001001 /* TradeOffer.swift in Sources */,
