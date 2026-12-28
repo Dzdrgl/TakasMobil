@@ -29,11 +29,13 @@ struct UploadPostView: View {
     @State private var isUploading = false
     
     @State private var error: String = ""
+    @State private var alertTitle = "Hata"
     @State private var showAlert = false
     
     
     var body: some View {
         NavigationStack{
+            ScrollView {
             VStack{
                 Button{
                     showingActionSheet = true
@@ -42,8 +44,8 @@ struct UploadPostView: View {
                     if let image = postImage {
                         image
                             .resizable()
-                            .frame(width: 400 , height: 400)
                             .scaledToFit()
+                            .frame(maxWidth: .infinity, maxHeight: 300)
                             .clipShape(RoundedRectangle(cornerRadius: 20))
                     } else {
                         ZStack{
@@ -88,8 +90,6 @@ struct UploadPostView: View {
                     .frame(height: 100)
                     .padding(.horizontal)
                     
-                Spacer()
-                
                 Button(action: {
                     uploadPost()
                 }) {
@@ -101,14 +101,16 @@ struct UploadPostView: View {
                 }
                 .clipShape(Capsule())
                 .disabled(isUploading)
-                .alert("Hata", isPresented: $showAlert) {
+                .alert(alertTitle, isPresented: $showAlert) {
                     Button("Tamam", role: .cancel) { }
                 } message: {
                     Text(error)
                 }
                 
-                Spacer()
             }
+            .padding(.vertical)
+            }
+            .scrollDismissesKeyboard(.interactively)
                 .background(gradient.opacity(0.4))
                 .navigationTitle("Yeni İlan")
                 .navigationBarTitleDisplayMode(.inline)
@@ -152,8 +154,8 @@ struct UploadPostView: View {
         self.category = nil
         self.wantedCategories = []
         self.imageData = Data()
+        self.pickedImage = nil
         self.postImage = nil
-                            
     }
     
     func errorCheck() -> String? {
@@ -186,6 +188,7 @@ struct UploadPostView: View {
     }
 
     func uploadPost() {
+        alertTitle = "Hata"
         if let error = errorCheck() {
             self.error = error
             showAlert = true
@@ -208,6 +211,9 @@ struct UploadPostView: View {
         StorageService.savePost(owner: owner, caption: caption, geoLocation: owner.country, description: description, category: category, wantedCategories: selectedWantedCategories, imageData: imageData, onSuccess: {
             isUploading = false
             clear()
+            alertTitle = "İlanın yayınlandı"
+            self.error = "Ana sayfada ve profilinde görebilirsin."
+            showAlert = true
         }) { errorMessage in
             isUploading = false
             self.error = errorMessage
