@@ -25,26 +25,39 @@ class PostService{
         return timeline.document(userId)
     }
 
-    static func loadUserPosts(userId: String, onSuccess: @escaping(_ posts: [PostModel])-> Void){
+    /// Kullanıcının ilanları en son ne zaman değiştirdiği; listeler buna göre yenilenir.
+    static var lastChange = Date.distantPast
 
-        PostService.PostsUserId(userId: userId).collection("posts").getDocuments{ (snapshot, error) in
-            guard let snap = snapshot  else{
-                print("Error")
-                return
-            }
-
-            var posts = [PostModel]()
-
-            for doc in snap.documents{
-                let dict = doc.data()
-                guard let post = try? PostModel.init(fromDictionary: dict) else{
-                    continue
-                }
-                posts.append(post)
-            }
-            onSuccess(posts)
-        }
+    static func userPosts(userId: String) async throws -> [PostModel] {
+        decode(try await PostsUserId(userId: userId).collection("posts").getDocuments())
     }
+
+    static func feedPage(after cursor: DocumentSnapshot?, size: Int = 20) async throws -> (posts: [PostModel], cursor: DocumentSnapshot?, hasMore: Bool) {
+        var query = allPosts.order(by: "date", descending: true).limit(to: size)
+        if let cursor = cursor {
+            query = query.start(afterDocument: cursor)
+        }
+        let snapshot = try await query.getDocuments()
+        return (decode(snapshot), snapshot.documents.last, snapshot.documents.count == size)
+    }
+
+    static func likedPosts(userId: String) async throws -> [PostModel] {
+        decode(try await allPosts.whereField("likes.\(userId)", isEqualTo: true).getDocuments())
+    }
+
+    static func posts(in categories: [ListingCategory]) async throws -> [PostModel] {
+        guard !categories.isEmpty else { return [] }
+        return decode(try await allPosts.whereField("category", in: categories.map(\.rawValue)).getDocuments())
+    }
+
+    static func everyPost() async throws -> [PostModel] {
+        decode(try await allPosts.getDocuments())
+    }
+
+    private static func decode(_ snapshot: QuerySnapshot) -> [PostModel] {
+        snapshot.documents.compactMap { try? PostModel(fromDictionary: $0.data()) }
+    }
+
     /// İlanın uygulamada okunan iki kopyası.
     static func postReferences(ownerId: String, postId: String) -> [DocumentReference] {
         [PostsUserId(userId: ownerId).collection("posts").document(postId), AllPosts.document(postId)]
@@ -77,34 +90,8 @@ class PostService{
                 onError(error.localizedDescription)
                 return
             }
+            lastChange = Date()
             onSuccess()
         }
     }
-
-    static func getAllPosts(onSuccess: @escaping ([PostModel]) -> Void, onError: @escaping (String) -> Void) {
-        allPosts.getDocuments { (snapshot, error) in
-            if let error = error {
-                onError("Postları alma hatası: \(error.localizedDescription)")
-                return
-            }
-
-            guard let documents = snapshot?.documents else {
-                onError("Postlar bulunamadı.")
-                return
-            }
-
-            var allPosts = [PostModel]()
-
-            for doc in documents{
-                let dict = doc.data()
-                guard let post = try? PostModel.init(fromDictionary: dict) else{
-                    continue
-                }
-                allPosts.append(post)
-            }
-            onSuccess(allPosts)
-        }
-    }
-
 }
-

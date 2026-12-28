@@ -30,7 +30,7 @@ struct UploadPostView: View {
         NavigationStack{
             ScrollView {
             VStack{
-                PhotoPickerButton(photo: $photo) {
+                PhotoPickerButton(photo: $photo, maxSide: 800) {
                     if let photo = photo {
                         Image(uiImage: photo.image)
                             .resizable()

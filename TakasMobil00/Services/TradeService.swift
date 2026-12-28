@@ -151,6 +151,7 @@ class TradeService {
                 let isDenied = error.domain == FirestoreErrorDomain && error.code == FirestoreErrorCode.permissionDenied.rawValue
                 onError(isDenied ? "Bu işlem için iznin yok." : error.localizedDescription)
             } else {
+                PostService.lastChange = Date()
                 onSuccess()
             }
         }

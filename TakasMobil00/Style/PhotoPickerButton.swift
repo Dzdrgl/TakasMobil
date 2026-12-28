@@ -15,13 +15,16 @@ struct PickedPhoto {
 /// Sistem fotoğraf seçicisini açar. Fotoğraf arşivine erişim izni gerektirmez.
 struct PhotoPickerButton<Content: View>: View {
     @Binding var photo: PickedPhoto?
+    /// Uzun kenarın en fazla kaç piksel olacağı.
+    private let maxSide: CGFloat
     private let content: Content
 
     @State private var item: PhotosPickerItem?
     @State private var showAlert = false
 
-    init(photo: Binding<PickedPhoto?>, @ViewBuilder content: () -> Content) {
+    init(photo: Binding<PickedPhoto?>, maxSide: CGFloat, @ViewBuilder content: () -> Content) {
         _photo = photo
+        self.maxSide = maxSide
         self.content = content()
     }
 
@@ -41,9 +44,10 @@ struct PhotoPickerButton<Content: View>: View {
     }
 
     private func load(_ item: PhotosPickerItem) {
+        let maxSide = maxSide
         Task { @MainActor in
             guard let original = try? await item.loadTransferable(type: Data.self),
-                  let data = await Task.detached(operation: { original.compressedForUpload() }).value,
+                  let data = await Task.detached(operation: { original.compressedForUpload(maxSide: maxSide) }).value,
                   let image = UIImage(data: data) else {
                 showAlert = true
                 return

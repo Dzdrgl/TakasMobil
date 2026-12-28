@@ -7,7 +7,7 @@ import UIKit
 
 extension Data {
     /// Firestore belgeleri en fazla 1 MB olabilir. Fotoğrafı küçültüp bu sınırın çok altında tutar.
-    func compressedForUpload(maxSide: CGFloat = 800, maxBytes: Int = 300_000) -> Data? {
+    func compressedForUpload(maxSide: CGFloat, maxBytes: Int = 300_000) -> Data? {
         guard let image = UIImage(data: self) else { return nil }
         let scale = Swift.min(1, maxSide / Swift.max(image.size.width, image.size.height))
         let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)

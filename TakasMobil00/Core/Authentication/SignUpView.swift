@@ -64,7 +64,7 @@ struct SignUpView: View {
                 .shadow(color: Color.blue, radius: 5, x: 4, y: 4)
                 .foregroundStyle(.white.opacity(0.8))
 
-            PhotoPickerButton(photo: $photo) {
+            PhotoPickerButton(photo: $photo, maxSide: 400) {
                 Group {
                     if let photo = photo {
                         Image(uiImage: photo.image)
