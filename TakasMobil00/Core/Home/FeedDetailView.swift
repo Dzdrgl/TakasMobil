@@ -10,6 +10,7 @@ import FirebaseAuth
 
 struct FeedDetailView: View {
     
+    @EnvironmentObject var sessionStore: SessionStore
     var post: PostModel
     @State private var user: User? = nil
     @State private var showingOfferSheet = false
@@ -73,7 +74,7 @@ struct FeedDetailView: View {
                 Text("Bu ilan takas edildi")
                     .fontWeight(.semibold)
                     .foregroundColor(.green)
-            } else if !isOwnPost {
+            } else if !isOwnPost && !sessionStore.isBlocked(post.ownerId) {
                 Button("Takas Teklif Et") {
                     showingOfferSheet = true
                 }
@@ -88,7 +89,7 @@ struct FeedDetailView: View {
         .navigationTitle("İlan Detayı")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar{
-            if let unwrappedUser = user, !isOwnPost {
+            if let unwrappedUser = user, !isOwnPost, !sessionStore.isBlocked(post.ownerId) {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     NavigationLink(destination: ChatView(user: unwrappedUser, post: post)) {
                         Image(systemName: "arrow.up.message")
@@ -99,6 +100,7 @@ struct FeedDetailView: View {
             }
         }
         
+        .safetyActions(userId: post.ownerId, postId: post.postId)
         .sheet(isPresented: $showingOfferSheet) {
             SendOfferView(requestedPost: post)
         }

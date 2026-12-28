@@ -57,6 +57,10 @@
 		8A000000000000000000100A /* MatchSuggestionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A000000000000000000000A /* MatchSuggestionsView.swift */; };
 		8A000000000000000000100B /* ImageCompression.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A000000000000000000000B /* ImageCompression.swift */; };
 		8A000000000000000000100C /* StoredImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A000000000000000000000C /* StoredImage.swift */; };
+		8A000000000000000000100D /* ReportReason.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A000000000000000000000D /* ReportReason.swift */; };
+		8A000000000000000000100E /* SafetyService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A000000000000000000000E /* SafetyService.swift */; };
+		8A000000000000000000100F /* SafetyActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A000000000000000000000F /* SafetyActions.swift */; };
+		8A0000000000000000001010 /* BlockedUsersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A0000000000000000000010 /* BlockedUsersView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -114,6 +118,10 @@
 		8A000000000000000000000A /* MatchSuggestionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchSuggestionsView.swift; sourceTree = "<group>"; };
 		8A000000000000000000000B /* ImageCompression.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageCompression.swift; sourceTree = "<group>"; };
 		8A000000000000000000000C /* StoredImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoredImage.swift; sourceTree = "<group>"; };
+		8A000000000000000000000D /* ReportReason.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportReason.swift; sourceTree = "<group>"; };
+		8A000000000000000000000E /* SafetyService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafetyService.swift; sourceTree = "<group>"; };
+		8A000000000000000000000F /* SafetyActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafetyActions.swift; sourceTree = "<group>"; };
+		8A0000000000000000000010 /* BlockedUsersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockedUsersView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -149,6 +157,7 @@
 		890B95762A456B9300B6A303 /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				8A000000000000000000000D /* ReportReason.swift */,
 				8A0000000000000000000009 /* ListingMatcher.swift */,
 				8A0000000000000000000008 /* ListingFilter.swift */,
 				8A0000000000000000000007 /* ListingCategory.swift */,
@@ -165,6 +174,7 @@
 		890B957E2A456BEF00B6A303 /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				8A000000000000000000000E /* SafetyService.swift */,
 				8A0000000000000000000002 /* TradeService.swift */,
 				890899522A5E06FE00FE7F76 /* SearchService.swift */,
 				893F9DE72A4839FC0017B629 /* ChatService.swift */,
@@ -253,6 +263,7 @@
 			isa = PBXGroup;
 			children = (
 				8A0000000000000000000100 /* Trade */,
+				8A0000000000000000000200 /* Safety */,
 				89791BDF2A5AE1A800B0A744 /* Authentication */,
 				89791BE02A5AE1D800B0A744 /* Home */,
 				89791BE82A5AE34300B0A744 /* Chat */,
@@ -338,6 +349,15 @@
 				8A0000000000000000000004 /* TradeOffersView.swift */,
 			);
 			path = Trade;
+			sourceTree = "<group>";
+		};
+		8A0000000000000000000200 /* Safety */ = {
+			isa = PBXGroup;
+			children = (
+				8A0000000000000000000010 /* BlockedUsersView.swift */,
+				8A000000000000000000000F /* SafetyActions.swift */,
+			);
+			path = Safety;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -458,6 +478,10 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				8A0000000000000000001010 /* BlockedUsersView.swift in Sources */,
+				8A000000000000000000100F /* SafetyActions.swift in Sources */,
+				8A000000000000000000100E /* SafetyService.swift in Sources */,
+				8A000000000000000000100D /* ReportReason.swift in Sources */,
 				8A000000000000000000100C /* StoredImage.swift in Sources */,
 				8A000000000000000000100B /* ImageCompression.swift in Sources */,
 				8A000000000000000000100A /* MatchSuggestionsView.swift in Sources */,

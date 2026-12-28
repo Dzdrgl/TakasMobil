@@ -7,6 +7,7 @@ import SwiftUI
 import FirebaseAuth
 
 struct FavoritesView: View {
+    @EnvironmentObject var sessionStore: SessionStore
     @State private var posts: [PostModel] = []
     @State private var isLoading = true
     @State private var error: String?
@@ -22,7 +23,7 @@ struct FavoritesView: View {
                 Text("Henüz favori ilanın yok.")
                     .foregroundColor(.gray)
             }
-            ForEach(posts, id: \.postId) { post in
+            ForEach(posts.filter { !sessionStore.isBlocked($0.ownerId) }, id: \.postId) { post in
                 NavigationLink(destination: FeedDetailView(post: post)) {
                     ListingRow(caption: post.caption, mediaUrl: post.mediaUrl)
                 }
