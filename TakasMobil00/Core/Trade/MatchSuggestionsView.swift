@@ -7,6 +7,7 @@ import SwiftUI
 import FirebaseAuth
 
 struct MatchSuggestionsView: View {
+    @EnvironmentObject var sessionStore: SessionStore
     @State private var suggestions: [MatchSuggestion] = []
     @State private var isLoading = true
     @State private var error: String?
@@ -22,7 +23,7 @@ struct MatchSuggestionsView: View {
                 Text("Henüz öneri yok. İlan yayınlarken karşılığında istediğin kategorileri seçersen uygun ilanları burada görürsün.")
                     .foregroundColor(.gray)
             }
-            ForEach(suggestions) { suggestion in
+            ForEach(suggestions.filter { !sessionStore.isBlocked($0.theirs.ownerId) }) { suggestion in
                 NavigationLink(destination: FeedDetailView(post: suggestion.theirs)) {
                     MatchSuggestionRow(suggestion: suggestion)
                 }

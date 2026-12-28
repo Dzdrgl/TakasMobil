@@ -26,6 +26,11 @@ struct SettingsView: View {
                 Button("Şifre sıfırlama bağlantısı gönder") { sendPasswordReset() }
                     .disabled(email.isEmpty)
             }
+            Section("Gizlilik") {
+                NavigationLink("Engellenen kullanıcılar") {
+                    BlockedUsersView()
+                }
+            }
             Section("Uygulama") {
                 HStack {
                     Text("Sürüm")

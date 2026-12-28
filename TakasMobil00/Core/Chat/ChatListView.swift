@@ -12,6 +12,7 @@ struct ChatListView: View {
         return LinearGradient(gradient: Gradient(colors: [Color.blue, Color.gray, Color.blue]), startPoint: .top, endPoint: .bottom)
     }
     
+    @EnvironmentObject var sessionStore: SessionStore
     @StateObject private var inbox = ChatInbox()
     
     private let gridItems: [GridItem] = [
@@ -22,7 +23,7 @@ struct ChatListView: View {
         NavigationView {
             ScrollView {
                 LazyVGrid(columns: gridItems, spacing: 5) {
-                    ForEach(inbox.previews) { preview in
+                    ForEach(inbox.previews.filter { !sessionStore.isBlocked($0.user.uid) }) { preview in
                         NavigationLink(destination: ChatView(user: preview.user)) {
                             UserRowView(user: preview.user, lastMessage: preview.message.lastMessage)
                         }

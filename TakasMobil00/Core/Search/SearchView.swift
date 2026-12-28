@@ -18,6 +18,7 @@ struct SearchView: View {
         return LinearGradient(gradient: Gradient(colors: [Color.gray, Color.blue, Color.white, Color.green]), startPoint: .topLeading, endPoint: .bottomTrailing)
     }
 
+    @EnvironmentObject var sessionStore: SessionStore
     @StateObject private var users = SearchService()
     @StateObject private var listings = ProfileService()
     @State private var scope = Scope.listings
@@ -26,13 +27,14 @@ struct SearchView: View {
     private let cities = TemelVeriler().ilAdlari
 
     private var filteredPosts: [PostModel] {
-        listings.updatedPosts.filter(filter.matches)
+        listings.updatedPosts.filter { filter.matches($0) && !sessionStore.isBlocked($0.ownerId) }
     }
 
     private var filteredUsers: [User] {
         let text = ListingFilter.normalize(filter.text.trimmingCharacters(in: .whitespaces))
-        guard !text.isEmpty else { return users.allUser }
-        return users.allUser.filter { ListingFilter.normalize($0.username).contains(text) }
+        let visible = users.allUser.filter { !sessionStore.isBlocked($0.uid) }
+        guard !text.isEmpty else { return visible }
+        return visible.filter { ListingFilter.normalize($0.username).contains(text) }
     }
 
     var body: some View {
