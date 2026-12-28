@@ -2,93 +2,74 @@
 //  ProfileView.swift
 //  TakasMobil00
 //
-//  Created by Adem Dizdaroğlu on 7/9/23.
-//
 
 import SwiftUI
-import FirebaseAuth
 
+/// Bir satıcının herkese açık profili: ad, güven bilgileri ve ilanları.
 struct ProfileView: View {
-    
-    var gradient: LinearGradient{
-        return LinearGradient(gradient: Gradient(colors: [Color.gray, Color.blue]), startPoint: .topLeading, endPoint: .bottomTrailing)
-    }
-    
     @EnvironmentObject var sessionStore: SessionStore
-    var user : User
-    @State private var userPosts : [PostModel] = []
-    
-    private let gridItem: [GridItem] = [
-        .init(.flexible(),spacing: 2),
-        .init(.flexible(),spacing: 2),
-        .init(.flexible(),spacing: 2)
-    ]
-    
+    let user: User
+    @State private var posts: [PostModel] = []
+    @State private var isLoading = true
+    @State private var loadFailed = false
+
+    private var activePosts: [PostModel] { posts.filter { $0.isTraded != true } }
+    private var tradeCount: Int { posts.count - activePosts.count }
+    private var isOtherUser: Bool { user.uid != sessionStore.session?.uid }
+
     var body: some View {
-        
-        ScrollView{
-            VStack{
-                HStack{
-                    VStack{
-                        StoredImage(id: user.profileImageUrl, placeholder: "person")
-                            .scaledToFill()
-                            .frame(width: 130, height: 130)
-                            .clipShape(Circle())
-                        
-                        VStack{
-                            Text(user.username)
-                                .font(.title)
-                                .foregroundStyle(.black)
-                            Text(user.country)
-                                .font(.title3)
-                                .foregroundStyle(.black)
-                        }
-                    }
-                }
-                
-                Text("İlanları")
-                    .font(.headline.bold())
-                    .padding()
-                    .foregroundStyle(.black)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(.blue.opacity(0.1))
-                    .clipShape(RoundedRectangle(cornerRadius: 20))
-                Divider()
-            }
-            LazyVGrid(columns: gridItem) {
-                ForEach(userPosts, id: \.id) { post in
-                    NavigationLink(destination: FeedDetailView(post: post)) {
-                        Color.clear
-                            .aspectRatio(1, contentMode: .fit)
-                            .overlay {
-                                StoredImage(id: post.mediaUrl, placeholder: "photo")
-                                    .scaledToFill()
-                            }
-                            .clipped()
-                            .contentShape(Rectangle())
-                    }
-                    .accessibilityLabel(post.caption)
+        ScrollView {
+            VStack(spacing: 10) {
+                AvatarView(user: user, size: 96)
+                Text(user.username)
+                    .font(.title2.bold())
+                EmailBadge(isVerified: user.emailVerified == true)
+                if tradeCount > 0 {
+                    Label("\(tradeCount) takas tamamladı", systemImage: "arrow.left.arrow.right.circle.fill")
+                        .font(.footnote)
+                        .foregroundStyle(.blue)
                 }
             }
+            .frame(maxWidth: .infinity)
+            .padding()
+
+            Text("İlanları")
+                .font(.headline)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal)
+
+            if isLoading {
+                ProgressView().padding()
+            } else if loadFailed {
+                Text("İlanlar yüklenemedi.").foregroundStyle(.secondary).padding()
+            } else if activePosts.isEmpty {
+                Text("Yayında ilanı yok.").foregroundStyle(.secondary).padding()
+            }
+            ListingGrid(posts: activePosts)
         }
-        .background(gradient.opacity(0.2))
         .navigationTitle("Profil")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar{
-            if user.uid != Auth.auth().currentUser?.uid, !sessionStore.isBlocked(user.uid) {
+        .toolbar {
+            if isOtherUser, !sessionStore.isBlocked(user.uid) {
                 ToolbarItem(placement: .topBarTrailing) {
                     NavigationLink(destination: ChatView(user: user)) {
-                        Image(systemName: "arrow.up.message")
-                            .imageScale(.large)
+                        Image(systemName: "bubble.left")
                     }
+                    .accessibilityLabel("Mesaj gönder")
                 }
             }
         }
         .safetyActions(userId: user.uid)
-        .task { await loadUserPosts() }
+        .task { await loadPosts() }
     }
-    private func loadUserPosts() async {
-        guard let posts = try? await PostService.userPosts(userId: user.uid) else { return }
-        userPosts = posts.sorted { $0.date > $1.date }
+
+    private func loadPosts() async {
+        do {
+            posts = try await PostService.userPosts(userId: user.uid).sorted { $0.date > $1.date }
+            loadFailed = false
+        } catch {
+            loadFailed = true
+        }
+        isLoading = false
     }
 }

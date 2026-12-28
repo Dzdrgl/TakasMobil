@@ -82,8 +82,8 @@ class PostService{
             batch.deleteDocument(ref)
         }
         batch.deleteDocument(TimelineUserId(userId: post.ownerId).collection("timeline").document(post.postId))
-        if !post.mediaUrl.isEmpty {
-            batch.deleteDocument(StorageService.images.document(post.mediaUrl))
+        for id in post.photoIds where !id.contains("/") {
+            batch.deleteDocument(StorageService.images.document(id))
         }
         batch.commit { error in
             if let error = error {

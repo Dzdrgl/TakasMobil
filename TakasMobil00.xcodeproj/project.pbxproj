@@ -23,7 +23,6 @@
 		891C6D102A5AE50300BFD0A7 /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 891C6D0F2A5AE50300BFD0A7 /* ProfileView.swift */; };
 		891C6D122A5AF19200BFD0A7 /* MyPostView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 891C6D112A5AF19200BFD0A7 /* MyPostView.swift */; };
 		891C6D162A5AF51900BFD0A7 /* FeedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 891C6D152A5AF51900BFD0A7 /* FeedView.swift */; };
-		891C6D182A5AF52500BFD0A7 /* FeedCellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 891C6D172A5AF52500BFD0A7 /* FeedCellView.swift */; };
 		891C6D1A2A5B036C00BFD0A7 /* FeedDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 891C6D192A5B036C00BFD0A7 /* FeedDetailView.swift */; };
 		891C6D1C2A5B060C00BFD0A7 /* SearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 891C6D1B2A5B060C00BFD0A7 /* SearchView.swift */; };
 		891C6D202A5B228300BFD0A7 /* CurrentUserProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 891C6D1F2A5B228300BFD0A7 /* CurrentUserProfileView.swift */; };
@@ -63,6 +62,15 @@
 		8A0000000000000000001013 /* FeedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A0000000000000000000013 /* FeedStore.swift */; };
 		8AF000000000000000000021 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 8AF000000000000000000011 /* FirebaseAuth */; };
 		8AF000000000000000000022 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 8AF000000000000000000012 /* FirebaseFirestore */; };
+		8A0000000000000000001014 /* AvatarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A0000000000000000000014 /* AvatarView.swift */; };
+		8A0000000000000000001015 /* CameraPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A0000000000000000000015 /* CameraPicker.swift */; };
+		8A0000000000000000001016 /* ListingDraft.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A0000000000000000000016 /* ListingDraft.swift */; };
+		8A0000000000000000001017 /* ListingPhotosEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A0000000000000000000017 /* ListingPhotosEditor.swift */; };
+		8A0000000000000000001018 /* ListingForm.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A0000000000000000000018 /* ListingForm.swift */; };
+		8A0000000000000000001019 /* EditListingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A0000000000000000000019 /* EditListingView.swift */; };
+		8A000000000000000000101A /* ListingContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A000000000000000000001A /* ListingContent.swift */; };
+		8A000000000000000000101B /* ListingGrid.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A000000000000000000001B /* ListingGrid.swift */; };
+		8A000000000000000000101C /* PersonName.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A000000000000000000001C /* PersonName.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -82,7 +90,6 @@
 		891C6D0F2A5AE50300BFD0A7 /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
 		891C6D112A5AF19200BFD0A7 /* MyPostView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPostView.swift; sourceTree = "<group>"; };
 		891C6D152A5AF51900BFD0A7 /* FeedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedView.swift; sourceTree = "<group>"; };
-		891C6D172A5AF52500BFD0A7 /* FeedCellView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedCellView.swift; sourceTree = "<group>"; };
 		891C6D192A5B036C00BFD0A7 /* FeedDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedDetailView.swift; sourceTree = "<group>"; };
 		891C6D1B2A5B060C00BFD0A7 /* SearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchView.swift; sourceTree = "<group>"; };
 		891C6D1F2A5B228300BFD0A7 /* CurrentUserProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CurrentUserProfileView.swift; sourceTree = "<group>"; };
@@ -122,6 +129,15 @@
 		8A0000000000000000000011 /* AccountService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountService.swift; sourceTree = "<group>"; };
 		8A0000000000000000000012 /* PhotoPickerButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoPickerButton.swift; sourceTree = "<group>"; };
 		8A0000000000000000000013 /* FeedStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedStore.swift; sourceTree = "<group>"; };
+		8A0000000000000000000014 /* AvatarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvatarView.swift; sourceTree = "<group>"; };
+		8A0000000000000000000015 /* CameraPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPicker.swift; sourceTree = "<group>"; };
+		8A0000000000000000000016 /* ListingDraft.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListingDraft.swift; sourceTree = "<group>"; };
+		8A0000000000000000000017 /* ListingPhotosEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListingPhotosEditor.swift; sourceTree = "<group>"; };
+		8A0000000000000000000018 /* ListingForm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListingForm.swift; sourceTree = "<group>"; };
+		8A0000000000000000000019 /* EditListingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditListingView.swift; sourceTree = "<group>"; };
+		8A000000000000000000001A /* ListingContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListingContent.swift; sourceTree = "<group>"; };
+		8A000000000000000000001B /* ListingGrid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListingGrid.swift; sourceTree = "<group>"; };
+		8A000000000000000000001C /* PersonName.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersonName.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -148,6 +164,7 @@
 		890B95762A456B9300B6A303 /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				8A000000000000000000001C /* PersonName.swift */,
 				8A000000000000000000000D /* ReportReason.swift */,
 				8A0000000000000000000009 /* ListingMatcher.swift */,
 				8A0000000000000000000008 /* ListingFilter.swift */,
@@ -183,6 +200,8 @@
 		892B0D412A5C30CE0025F030 /* Style */ = {
 			isa = PBXGroup;
 			children = (
+				8A0000000000000000000015 /* CameraPicker.swift */,
+				8A0000000000000000000014 /* AvatarView.swift */,
 				8A0000000000000000000012 /* PhotoPickerButton.swift */,
 				8A000000000000000000000C /* StoredImage.swift */,
 				892B0D422A5C30FE0025F030 /* CustomStyle.swift */,
@@ -279,8 +298,9 @@
 		89791BE02A5AE1D800B0A744 /* Home */ = {
 			isa = PBXGroup;
 			children = (
+				8A000000000000000000001B /* ListingGrid.swift */,
+				8A000000000000000000001A /* ListingContent.swift */,
 				891C6D152A5AF51900BFD0A7 /* FeedView.swift */,
-				891C6D172A5AF52500BFD0A7 /* FeedCellView.swift */,
 				891C6D192A5B036C00BFD0A7 /* FeedDetailView.swift */,
 			);
 			path = Home;
@@ -318,6 +338,10 @@
 		89791BE52A5AE2BC00B0A744 /* UploadPost */ = {
 			isa = PBXGroup;
 			children = (
+				8A0000000000000000000019 /* EditListingView.swift */,
+				8A0000000000000000000018 /* ListingForm.swift */,
+				8A0000000000000000000017 /* ListingPhotosEditor.swift */,
+				8A0000000000000000000016 /* ListingDraft.swift */,
 				892B0D442A5C4C260025F030 /* UploadPostView.swift */,
 			);
 			path = UploadPost;
@@ -430,6 +454,15 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				8A000000000000000000101C /* PersonName.swift in Sources */,
+				8A000000000000000000101B /* ListingGrid.swift in Sources */,
+				8A000000000000000000101A /* ListingContent.swift in Sources */,
+				8A0000000000000000001019 /* EditListingView.swift in Sources */,
+				8A0000000000000000001018 /* ListingForm.swift in Sources */,
+				8A0000000000000000001017 /* ListingPhotosEditor.swift in Sources */,
+				8A0000000000000000001016 /* ListingDraft.swift in Sources */,
+				8A0000000000000000001015 /* CameraPicker.swift in Sources */,
+				8A0000000000000000001014 /* AvatarView.swift in Sources */,
 				8A0000000000000000001013 /* FeedStore.swift in Sources */,
 				8A0000000000000000001012 /* PhotoPickerButton.swift in Sources */,
 				8A0000000000000000001011 /* AccountService.swift in Sources */,
@@ -449,7 +482,6 @@
 				8A0000000000000000001004 /* TradeOffersView.swift in Sources */,
 				8A0000000000000000001005 /* FavoritesView.swift in Sources */,
 				8A0000000000000000001006 /* SettingsView.swift in Sources */,
-				891C6D182A5AF52500BFD0A7 /* FeedCellView.swift in Sources */,
 				890B959D2A456DED00B6A303 /* LogInView.swift in Sources */,
 				890B957D2A456BE700B6A303 /* Extensions.swift in Sources */,
 				890899552A5E16FC00FE7F76 /* EditProfileView.swift in Sources */,
@@ -617,6 +649,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Takas;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.shopping";
+				INFOPLIST_KEY_NSCameraUsageDescription = "İlan ve profil fotoğrafı çekebilmen için kamera kullanılır.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
@@ -671,6 +704,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Takas;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.shopping";
+				INFOPLIST_KEY_NSCameraUsageDescription = "İlan ve profil fotoğrafı çekebilmen için kamera kullanılır.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;

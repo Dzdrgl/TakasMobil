@@ -10,6 +10,7 @@ import FirebaseAuth
 struct SendOfferView: View {
     @Environment(\.dismiss) var dismiss
     let requestedPost: PostModel
+    let onSent: () -> Void
 
     @State private var myPosts: [PostModel] = []
     @State private var selectedPostId: String?
@@ -84,6 +85,7 @@ struct SendOfferView: View {
         isSending = true
         TradeService.sendOffer(offered: offered, requested: requestedPost, onSuccess: {
             dismiss()
+            onSent()
         }, onError: { message in
             isSending = false
             error = message

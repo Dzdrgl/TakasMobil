@@ -2,121 +2,151 @@
 //  FeedDetailView.swift
 //  TakasMobil00
 //
-//  Created by Adem Dizdaroğlu on 7/9/23.
-//
 
 import SwiftUI
-import FirebaseAuth
 
 struct FeedDetailView: View {
-    
     @EnvironmentObject var sessionStore: SessionStore
-    var post: PostModel
-    @State private var user: User? = nil
-    @State private var showingOfferSheet = false
+    @State private var post: PostModel
+    @State private var user: User?
+    @State private var showingOffer = false
+    @State private var showingEditor = false
+    @State private var offerSent = false
+    @State private var showSent = false
 
-    private var isOwnPost: Bool {
-        post.ownerId == Auth.auth().currentUser?.uid
+    init(post: PostModel) {
+        _post = State(initialValue: post)
     }
-    
+
+    private var isOwnPost: Bool { post.ownerId == sessionStore.session?.uid }
+
     var body: some View {
-        ScrollView{
-            HStack{
-                StoredImage(id: user?.profileImageUrl ?? post.profile, placeholder: "person")
-                    .scaledToFill()
-                    .frame(width: 40, height: 40)
-                    .clipShape(Circle())
-                    .shadow(color: .blue, radius: 3)
-                Spacer()
-                VStack{
-                    Text(user?.username ?? post.username)
-                        .font(.title2)
-                        .foregroundStyle(.black)
-
-                    if user != nil{
-                        Text(user!.country)
-                            .font(.footnote)
-                            .foregroundStyle(.black)
-                    }
-                }
-                Spacer()
+        ScrollView {
+            ListingContent(
+                caption: post.caption,
+                description: post.description,
+                photos: post.photoIds.map(ListingPhoto.init(stored:)),
+                category: post.listingCategory,
+                wantedCategories: post.wantedListingCategories,
+                city: post.geoLocation,
+                date: Date(timeIntervalSince1970: post.date)
+            ) {
+                ownerRow
             }
-            .padding(.leading,8)
-            .padding(.trailing,8)
-            Color.clear
-                .frame(height: 400)
-                .overlay {
-                    StoredImage(id: post.mediaUrl, placeholder: "camera")
-                        .scaledToFill()
-                }
-                .clipped()
-                .contentShape(Rectangle())
-            VStack {
-                
-                Text(post.caption)
-                    .fontWeight(.semibold)
-                    .frame(maxWidth: .infinity, alignment: .center)
-                    .font(.footnote)
-                if let category = post.listingCategory {
-                    Text(category.title)
-                        .font(.footnote)
-                        .foregroundStyle(.gray)
-                }
-                if !post.wantedListingCategories.isEmpty {
-                    Text("Karşılığında: " + post.wantedListingCategories.map(\.title).joined(separator: ", "))
-                        .font(.footnote)
-                        .foregroundStyle(.gray)
-                }
-                Text(post.description)
-                    .padding(.top, 1)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .font(.footnote)
-            }
-            .padding(.vertical, 10)
-
-            if post.isTraded == true {
-                Text("Bu ilan takas edildi")
-                    .fontWeight(.semibold)
-                    .foregroundStyle(.green)
-            } else if !isOwnPost && !sessionStore.isBlocked(post.ownerId) {
-                Button("Takas Teklif Et") {
-                    showingOfferSheet = true
-                }
-                .buttonStyle(.borderedProminent)
-                .padding(.bottom, 10)
-            }
-            
-           
-            
         }
-        .background(.gray.opacity(0.5))
+        .background(Color(.systemGroupedBackground))
         .navigationTitle("İlan Detayı")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar{
-            if let unwrappedUser = user, !isOwnPost, !sessionStore.isBlocked(post.ownerId) {
+        .toolbar {
+            if !isOwnPost {
                 ToolbarItem(placement: .topBarTrailing) {
-                    NavigationLink(destination: ChatView(user: unwrappedUser, post: post)) {
-                        Image(systemName: "arrow.up.message")
-                            .imageScale(.large)
-                            .foregroundStyle(.blue)
-                    }
+                    FavoriteButton(post: post)
                 }
             }
         }
-        
         .safetyActions(userId: post.ownerId, postId: post.postId)
-        .sheet(isPresented: $showingOfferSheet) {
-            SendOfferView(requestedPost: post)
+        .safeAreaInset(edge: .bottom) { actionBar }
+        .sheet(isPresented: $showingOffer, onDismiss: {
+            // Uyarı ancak sayfa tamamen kapandıktan sonra gösterilebilir.
+            showSent = offerSent
+            offerSent = false
+        }) {
+            SendOfferView(requestedPost: post) { offerSent = true }
         }
-        .onAppear{
+        .sheet(isPresented: $showingEditor) {
+            EditListingView(post: post) { post = $0 }
+        }
+        .alert("Teklifin gönderildi", isPresented: $showSent) {
+            Button("Tamam", role: .cancel) { }
+        } message: {
+            Text("Yanıtı Profil > Takas Teklifleri bölümünde görebilirsin.")
+        }
+        .onAppear {
             AuthService.userData(userId: post.ownerId) { result in
-                switch result {
-                case .success(let user):
-                    self.user = user
-                case .failure(let error):
-                    print("Error retrieving user data: \(error.localizedDescription)")
-                }
+                if case .success(let user) = result { self.user = user }
             }
         }
+    }
+
+    @ViewBuilder
+    private var ownerRow: some View {
+        if let user = user {
+            NavigationLink {
+                ProfileView(user: user)
+            } label: {
+                HStack {
+                    ListingOwnerRow(user: user)
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.footnote.bold())
+                        .foregroundStyle(.tertiary)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        } else {
+            Text(post.username)
+                .font(.headline)
+        }
+    }
+
+    @ViewBuilder
+    private var actionBar: some View {
+        if post.isTraded == true {
+            Label("Bu ilan takas edildi", systemImage: "checkmark.circle.fill")
+                .font(.headline)
+                .foregroundStyle(.green)
+                .frame(maxWidth: .infinity)
+                .padding()
+                .background(.bar)
+        } else if isOwnPost {
+            Button {
+                showingEditor = true
+            } label: {
+                PrimaryButtonLabel(title: "İlanı Düzenle")
+            }
+            .buttonStyle(.borderedProminent)
+            .padding(.horizontal)
+            .padding(.vertical, 10)
+            .background(.bar)
+        } else if let user = user, !sessionStore.isBlocked(post.ownerId) {
+            HStack(spacing: 12) {
+                NavigationLink {
+                    ChatView(user: user, post: post)
+                } label: {
+                    PrimaryButtonLabel(title: "Mesaj Gönder")
+                }
+                .buttonStyle(.bordered)
+                Button {
+                    showingOffer = true
+                } label: {
+                    PrimaryButtonLabel(title: "Takas Teklifi Ver")
+                }
+                .buttonStyle(.borderedProminent)
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .padding(.horizontal)
+            .padding(.vertical, 10)
+            .background(.bar)
+        }
+    }
+}
+
+private struct FavoriteButton: View {
+    @StateObject private var service: PostCardService
+
+    init(post: PostModel) {
+        _service = StateObject(wrappedValue: PostCardService(post: post))
+    }
+
+    var body: some View {
+        Button {
+            service.isLiked ? service.unlike() : service.like()
+        } label: {
+            Image(systemName: service.isLiked ? "heart.fill" : "heart")
+                .foregroundStyle(service.isLiked ? Color.red : Color.primary)
+        }
+        .accessibilityLabel(service.isLiked ? "Favorilerden çıkar" : "Favorilere ekle")
     }
 }

@@ -28,7 +28,7 @@ enum AccountService {
         for post in posts {
             refs += PostService.postReferences(ownerId: userId, postId: post.documentID)
             refs.append(PostService.TimelineUserId(userId: userId).collection("timeline").document(post.documentID))
-            imageIds.append(post.data()["mediaUrl"] as? String ?? "")
+            imageIds += (try? PostModel(fromDictionary: post.data()))?.photoIds ?? []
         }
 
         let inbox = try await ChatService.userMessages(userId: userId).getDocuments().documents

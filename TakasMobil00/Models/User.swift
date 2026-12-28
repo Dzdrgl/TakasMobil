@@ -15,4 +15,6 @@ struct User: Encodable, Decodable, Identifiable, Hashable{
     var username: String
     var profileImageUrl:String
     var country:String
+    /// Güvenlik kuralları yalnızca e-postası gerçekten onaylı kullanıcının bunu yazmasına izin verir.
+    var emailVerified: Bool?
 }

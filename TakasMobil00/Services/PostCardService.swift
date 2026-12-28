@@ -33,7 +33,7 @@ class PostCardService: ObservableObject{
     }
 
     private func setLiked(_ liked: Bool) {
-        guard let userId = Auth.auth().currentUser?.uid, liked != isLiked else { return }
+        guard let userId = Auth.auth().currentUser?.uid, liked != isLiked, !liked || post.ownerId != userId else { return }
         apply(liked, userId: userId)
         PostService.updateLike(post: post, userId: userId, liked: liked) { [weak self] error in
             // Yazma başarısızsa ekrandaki değişikliği geri al.

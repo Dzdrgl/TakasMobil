@@ -59,11 +59,7 @@ struct UserRowView: View {
     
     var body: some View {
         HStack {
-            StoredImage(id: user.profileImageUrl, placeholder: "person")
-                .scaledToFill()
-                .frame(width: 40, height: 40)
-                .clipShape(Circle())
-                .shadow(color: .gray, radius: 3)
+            AvatarView(user: user, size: 40)
             
             VStack(alignment: .leading) {
                 Text(user.username)

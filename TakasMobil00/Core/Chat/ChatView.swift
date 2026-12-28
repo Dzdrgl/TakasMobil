@@ -56,6 +56,19 @@ struct ChatView: View {
         .background(BackgroundRadial.gradient.opacity(0.2))
         .navigationTitle(user.username)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                NavigationLink(destination: ProfileView(user: user)) {
+                    HStack(spacing: 8) {
+                        AvatarView(user: user, size: 28)
+                        Text(user.username)
+                            .font(.headline)
+                            .foregroundStyle(Color.primary)
+                    }
+                }
+                .accessibilityHint("Profilini açar")
+            }
+        }
         .alert("Hata", isPresented: $showAlert) {
             Button("Tamam", role: .cancel) { }
         } message: {

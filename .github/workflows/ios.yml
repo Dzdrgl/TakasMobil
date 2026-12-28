@@ -15,7 +15,7 @@ concurrency:
 jobs:
   build:
     name: Build for simulator
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 45
     env:
       # The image defaults to an older Xcode. App Store Connect needs the iOS 26 SDK.
@@ -43,7 +43,7 @@ jobs:
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath "$RUNNER_TEMP/build" \
             CODE_SIGNING_ALLOWED=NO \
-            ONLY_ACTIVE_ARCH=YES ARCHS=arm64 \
+            ONLY_ACTIVE_ARCH=YES ARCHS="$(uname -m)" \
             | tee build.log | grep -E '(error|/TakasMobil00/.*deprecated|\*\* BUILD)' || {
               tail -n 60 build.log
               exit 1

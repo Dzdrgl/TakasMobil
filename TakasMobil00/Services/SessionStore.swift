@@ -53,6 +53,23 @@ class SessionStore: ObservableObject {
         isRestoring = false
     }
 
+    /// Kullanıcı e-postasındaki bağlantıya dokunduysa onayı profiline işler.
+    @MainActor
+    func refreshEmailVerification() async {
+        guard let account = Auth.auth().currentUser, session?.uid == account.uid, session?.emailVerified != true else { return }
+        do {
+            try await account.reload()
+            guard account.isEmailVerified else { return }
+            // Güvenlik kuralları onayı oturum anahtarından okur.
+            _ = try await account.getIDTokenResult(forcingRefresh: true)
+            try await AuthService.getUserId(userId: account.uid).updateData(["emailVerified": true])
+            AuthService.forgetProfile(userId: account.uid)
+            if session?.uid == account.uid { session?.emailVerified = true }
+        } catch {
+            // Uygulama yeniden öne geldiğinde tekrar denenir.
+        }
+    }
+
     func isBlocked(_ userId: String) -> Bool {
         blockedUserIds.contains(userId)
     }
