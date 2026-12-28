@@ -13,7 +13,6 @@ struct ProfileView: View {
     var gradient: LinearGradient{
         return LinearGradient(gradient: Gradient(colors: [Color.gray, Color.blue]), startPoint: .topLeading, endPoint: .bottomTrailing)
     }
-    @StateObject var profileService = ProfileService()
     
     var user : User
     @State private var userPosts : [PostModel] = []

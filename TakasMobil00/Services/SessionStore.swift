@@ -10,11 +10,11 @@ import Combine
 import FirebaseAuth
 
 class SessionStore: ObservableObject {
-    var didChange = PassthroughSubject<SessionStore, Never>()
-    @Published var session: User? { didSet { self.didChange.send(self) } }
-    var handle: AuthStateDidChangeListenerHandle?
+    @Published var session: User?
+    private var handle: AuthStateDidChangeListenerHandle?
     
     func listen() {
+        guard handle == nil else { return }
         handle = Auth.auth().addStateDidChangeListener { auth, user in
             if let user = user {
                 let firestoreUserId = AuthService.getUserId(userId: user.uid)
@@ -38,15 +38,4 @@ class SessionStore: ObservableObject {
             // Handle error
         }
     }
-    
-    func unbind() {
-        if let handle = handle {
-            Auth.auth().removeStateDidChangeListener(handle)
-        }
-    }
-    
-    func deint() {
-        // Clean up resources
-    }
 }
-
