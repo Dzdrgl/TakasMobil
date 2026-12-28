@@ -9,6 +9,7 @@ final class PostModelTests: XCTestCase {
         """
         let post = try JSONDecoder().decode(PostModel.self, from: Data(json.utf8))
         XCTAssertNil(post.isTraded)
+        XCTAssertNil(post.listingCategory)
         XCTAssertEqual(post.likes["ali"], true)
     }
 }
