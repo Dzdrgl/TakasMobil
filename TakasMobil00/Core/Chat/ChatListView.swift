@@ -20,7 +20,7 @@ struct ChatListView: View {
     ]
     
     var body: some View {
-        NavigationView {
+        NavigationStack {
             ScrollView {
                 LazyVGrid(columns: gridItems, spacing: 5) {
                     ForEach(inbox.previews.filter { !sessionStore.isBlocked($0.user.uid) }) { preview in
@@ -34,11 +34,11 @@ struct ChatListView: View {
 
                 if let error = inbox.errorMessage {
                     Text(error)
-                        .foregroundColor(.red)
+                        .foregroundStyle(.red)
                         .padding()
                 } else if inbox.previews.isEmpty {
                     Text("Henüz mesajın yok. Bir ilandan veya profilden mesaj gönderebilirsin.")
-                        .foregroundColor(.gray)
+                        .foregroundStyle(.gray)
                         .multilineTextAlignment(.center)
                         .padding()
                 }
@@ -60,7 +60,7 @@ struct UserRowView: View {
     var body: some View {
         HStack {
             StoredImage(id: user.profileImageUrl, placeholder: "person")
-                .scaledToFit()
+                .scaledToFill()
                 .frame(width: 40, height: 40)
                 .clipShape(Circle())
                 .shadow(color: .gray, radius: 3)
@@ -77,7 +77,7 @@ struct UserRowView: View {
         }
         .padding(.horizontal)
         .padding(.vertical, 8)
-        .foregroundColor(.black)
+        .foregroundStyle(.black)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(.blue.opacity(0.5))
         .clipShape(Capsule())

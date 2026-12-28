@@ -29,7 +29,7 @@ struct SendOfferView: View {
                         ProgressView()
                     } else if myPosts.isEmpty {
                         Text("Teklif edebileceğin bir ilanın yok. Önce ilan yayınla.")
-                            .foregroundColor(.gray)
+                            .foregroundStyle(.gray)
                     }
                     ForEach(myPosts, id: \.postId) { post in
                         Button {
@@ -40,11 +40,11 @@ struct SendOfferView: View {
                                 Spacer()
                                 if selectedPostId == post.postId {
                                     Image(systemName: "checkmark.circle.fill")
-                                        .foregroundColor(.green)
+                                        .foregroundStyle(.green)
                                 }
                             }
                         }
-                        .foregroundColor(.primary)
+                        .foregroundStyle(.primary)
                     }
                 }
             }

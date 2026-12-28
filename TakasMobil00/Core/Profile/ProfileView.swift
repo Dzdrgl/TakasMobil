@@ -31,17 +31,17 @@ struct ProfileView: View {
                 HStack{
                     VStack{
                         StoredImage(id: user.profileImageUrl, placeholder: "person")
-                            .scaledToFit()
+                            .scaledToFill()
                             .frame(width: 130, height: 130)
                             .clipShape(Circle())
                         
                         VStack{
                             Text(user.username)
                                 .font(.title)
-                                .foregroundColor(.black)
+                                .foregroundStyle(.black)
                             Text(user.country)
                                 .font(.title3)
-                                .foregroundColor(.black)
+                                .foregroundStyle(.black)
                         }
                     }
                 }
@@ -49,7 +49,7 @@ struct ProfileView: View {
                 Text("İlanları")
                     .font(.headline.bold())
                     .padding()
-                    .foregroundColor(.black)
+                    .foregroundStyle(.black)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(.blue.opacity(0.1))
                     .clipShape(RoundedRectangle(cornerRadius: 20))
@@ -76,7 +76,7 @@ struct ProfileView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar{
             if user.uid != Auth.auth().currentUser?.uid, !sessionStore.isBlocked(user.uid) {
-                ToolbarItem(placement: .navigationBarTrailing) {
+                ToolbarItem(placement: .topBarTrailing) {
                     NavigationLink(destination: ChatView(user: user)) {
                         Image(systemName: "arrow.up.message")
                             .imageScale(.large)

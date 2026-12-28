@@ -18,10 +18,10 @@ struct FavoritesView: View {
                 ProgressView()
             } else if let error = error {
                 Text(error)
-                    .foregroundColor(.red)
+                    .foregroundStyle(.red)
             } else if posts.isEmpty {
                 Text("Henüz favori ilanın yok.")
-                    .foregroundColor(.gray)
+                    .foregroundStyle(.gray)
             }
             ForEach(posts.filter { !sessionStore.isBlocked($0.ownerId) }, id: \.postId) { post in
                 NavigationLink(destination: FeedDetailView(post: post)) {

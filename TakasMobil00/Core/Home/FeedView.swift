@@ -28,10 +28,10 @@ struct FeedView: View {
                 .navigationTitle("Ana Sayfa")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar{
-                    ToolbarItem(placement: .navigationBarLeading) {
+                    ToolbarItem(placement: .topBarLeading) {
                         Text("TAKAS")
                             .font(.system(size: 28, weight: .heavy, design: .rounded))
-                            .foregroundColor(.green.opacity(0.8))
+                            .foregroundStyle(.green.opacity(0.8))
                     }
                 }
             }

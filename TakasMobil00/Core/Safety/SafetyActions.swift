@@ -28,7 +28,7 @@ private struct SafetyActions: ViewModifier {
         content
             .toolbar {
                 if let myId = sessionStore.session?.uid, myId != userId {
-                    ToolbarItem(placement: .navigationBarTrailing) {
+                    ToolbarItem(placement: .topBarTrailing) {
                         Menu {
                             Button {
                                 choosingReason = true
