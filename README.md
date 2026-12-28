@@ -74,7 +74,7 @@ npm test
 | Authentication | Firebase Authentication |
 | Database | Cloud Firestore (snapshot listeners, batched writes, transactions) |
 | Photos | Resized on the device and stored in Firestore, so no paid plan is needed |
-| Dependencies | CocoaPods |
+| Dependencies | Swift Package Manager |
 
 ## Project structure
 
@@ -92,14 +92,13 @@ Tests/            Unit tests
 
 ## Getting started
 
-**Requirements:** Xcode, CocoaPods, an iOS 16.0+ device or simulator, and a Firebase project.
+**Requirements:** Xcode 26.2 or later, an iOS 16.0+ device or simulator, and a Firebase project.
 
-1. Clone the repository and install the dependencies:
+1. Clone the repository:
 
    ```bash
    git clone https://github.com/Dzdrgl/TakasMobil.git
    cd TakasMobil
-   pod install
    ```
 
 2. In the [Firebase console](https://console.firebase.google.com), add an iOS app with the project's bundle identifier. Enable **Email/Password** sign-in and **Cloud Firestore**. The free Spark plan is enough.
@@ -112,7 +111,7 @@ Tests/            Unit tests
    npx firebase deploy --only firestore:rules --project <your-project-id>
    ```
 
-5. Open `TakasMobil00.xcworkspace` (not the `.xcodeproj`) and run the app.
+5. Open `TakasMobil00.xcodeproj` and run the app. Xcode downloads Firebase the first time.
 
 ## Screenshots
 
