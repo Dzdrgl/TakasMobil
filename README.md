@@ -1,5 +1,7 @@
 # TakasMobil
 
+[![Tests](https://github.com/Dzdrgl/TakasMobil/actions/workflows/tests.yml/badge.svg)](https://github.com/Dzdrgl/TakasMobil/actions/workflows/tests.yml)
+
 TakasMobil is an iOS app for swapping second-hand items. Users publish listings with a photo, offer one of their own listings in exchange for someone else's, and chat to agree on the details. *Takas* is Turkish for "swap", and the app's interface is in Turkish.
 
 Built with **Swift**, **SwiftUI** and **Firebase**.
@@ -30,7 +32,17 @@ The rules in [`firebase/`](firebase) enforce the swap flow on the server, so it 
 - Only the receiver can accept an offer, and a listing can only be marked as traded as part of an accepted offer.
 - Conversations are readable only by the two people in them.
 
-The rules are tested against the Firebase emulators (requires Node.js 24.12+ and Java 25+):
+## Tests
+
+GitHub Actions runs both suites on every pull request and on pushes to `main`.
+
+**Unit tests** cover the app logic that does not depend on Firebase. They run on macOS or Linux without Xcode:
+
+```bash
+swift test
+```
+
+**Security rules tests** run against the Firebase emulators and need Node.js 24.12+ and Java 25+:
 
 ```bash
 cd firebase
@@ -60,6 +72,7 @@ TakasMobil00/
 ├── Extensions/   Helpers and the image picker
 └── Style/        Shared styles
 firebase/         Security rules and their tests
+Tests/            Unit tests
 ```
 
 ## Getting started
