@@ -8,114 +8,114 @@
 import SwiftUI
 import FirebaseAuth
 import FirebaseFirestore
+
 struct ChatView: View {
-    @Environment(\.dismiss) var dismiss
     @EnvironmentObject var sessionStore: SessionStore
-    @Environment(\.presentationMode) var presentationMode
     
-    var user: User
+    let user: User
+    /// Sohbet bir ilandan açıldıysa üstte gösterilir.
+    var post: PostModel?
+
     @State private var message: String = ""
-    @State private var chats: [Chat] = []
-    @State private var recipientChats: [Chat] = []
+    @State private var sentChats: [Chat] = []
+    @State private var receivedChats: [Chat] = []
     @State private var listeners: [ListenerRegistration] = []
-    @State private var allChat: [Chat] = []
+    @State private var showAlert = false
+    @State private var error = ""
+
+    private var allChats: [Chat] {
+        (sentChats + receivedChats).sorted { $0.timestamp < $1.timestamp }
+    }
+
+    private var trimmedMessage: String {
+        message.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
     
     var body: some View {
-        VStack {
-            HStack {
-                Button(action: {
-                    presentationMode.wrappedValue.dismiss()
-                }) {
-                    Image(systemName: "chevron.backward")
-                        .frame(width: 30, height: 30)
-                }
-                Spacer()
-                StoredImage(id: user.profileImageUrl, placeholder: "person")
-                    .scaledToFit()
-                    .clipShape(Circle())
-                    .frame(width: 30, height: 30)
-                Text(user.username)
-                    .font(.title2)
-                Spacer()
+        VStack(spacing: 0) {
+            if let post = post {
+                ListingRow(caption: post.caption, mediaUrl: post.mediaUrl)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(10)
+                    .background(.blue.opacity(0.2))
             }
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 8) {
-                    ForEach(allChat) { chat in
-                        MessageBubble(chat: chat)
-                            .padding(.leading, 8)
-                            .padding(.trailing, 8)
-                    }
-                }
-            }
-            .padding(.vertical, 10)
-            
+            messageList
             HStack {
-                TextField("Type a message", text: $message)
+                TextField("Mesaj yaz", text: $message)
                     .textFieldStyle(RoundedBorderTextFieldStyle())
                 
-                Button(action: {
-                    sendMessage()
-                }) {
+                Button(action: sendMessage) {
                     Image(systemName: "paperplane.fill")
                         .foregroundColor(.blue)
                 }
+                .disabled(trimmedMessage.isEmpty)
+                .accessibilityLabel("Gönder")
             }
             .padding()
-            
         }
         .background(BackgroundRadial.gradient.opacity(0.2))
-        .navigationBarBackButtonHidden(true)
-        .navigationBarHidden(true)
-        .onAppear {
-            stopListeningForMessages()
-            loadUserChats(senderId: Auth.auth().currentUser!.uid, recipientId: user.uid)
-            loadRecipientChats(senderId: user.uid, recipientId: Auth.auth().currentUser!.uid)
+        .navigationTitle(user.username)
+        .navigationBarTitleDisplayMode(.inline)
+        .alert("Hata", isPresented: $showAlert) {
+            Button("Tamam", role: .cancel) { }
+        } message: {
+            Text(error)
         }
-        .onDisappear {
-            stopListeningForMessages()
-        }
+        .onAppear(perform: startListening)
+        .onDisappear(perform: stopListening)
     }
-    
-    
-    @MainActor func loadUserChats(senderId: String, recipientId: String) {
-        let listener = ChatService.getConversations(senderId: senderId, recipientId: recipientId) { chats in
-            self.chats = chats
-            updateAllChat()
-        } onError: { error in
-            print(error)
-        }
-        listeners.append(listener)
-    }
-    
-    @MainActor func loadRecipientChats(senderId: String, recipientId: String) {
-        let listener = ChatService.getConversations(senderId: senderId, recipientId: recipientId) { chats in
-            self.recipientChats = chats
-            updateAllChat()
-        } onError: { error in
-            print(error)
-        }
-        listeners.append(listener)
-    }
-    
-    func updateAllChat() {
-        allChat = (chats + recipientChats).sorted(by: { $0.timestamp < $1.timestamp })
-    }
-    
-    func sendMessage() {
-        guard !message.isEmpty, let sender = sessionStore.session else { return }
 
-        ChatService.sendMessage(message, from: sender, to: user, onSuccess: {
-            self.message = ""
-        }, onError: { error in
-            print("Error sending message: \(error)")
-        })
+    private var messageList: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 8) {
+                    ForEach(allChats) { chat in
+                        MessageBubble(chat: chat)
+                            .padding(.horizontal, 8)
+                    }
+                }
+                .padding(.vertical, 10)
+            }
+            .onChange(of: allChats.last?.id) { lastId in
+                if let lastId = lastId {
+                    proxy.scrollTo(lastId, anchor: .bottom)
+                }
+            }
+        }
     }
-    
-    func stopListeningForMessages() {
+
+    private func startListening() {
+        stopListening()
+        guard let myId = Auth.auth().currentUser?.uid else { return }
+        listeners = [
+            ChatService.getConversations(senderId: myId, recipientId: user.uid, onSuccess: { sentChats = $0 }, onError: show),
+            ChatService.getConversations(senderId: user.uid, recipientId: myId, onSuccess: { receivedChats = $0 }, onError: show)
+        ]
+    }
+
+    private func stopListening() {
         listeners.forEach { $0.remove() }
         listeners = []
     }
+    
+    private func sendMessage() {
+        let text = trimmedMessage
+        guard !text.isEmpty, let sender = sessionStore.session else { return }
+        message = ""
+
+        ChatService.sendMessage(text, from: sender, to: user, onSuccess: {}, onError: { errorMessage in
+            // Yazılan metin kaybolmasın.
+            if message.isEmpty { message = text }
+            show(errorMessage)
+        })
+    }
+
+    private func show(_ errorMessage: String) {
+        error = errorMessage
+        showAlert = true
+    }
 }
+
 struct MessageBubble: View {
     var chat: Chat
 
@@ -131,7 +131,7 @@ struct MessageBubble: View {
                     .padding(8)
                     .foregroundColor(.white)
                     .background(chat.isCurrentUser ? Color.blue : Color.gray)
-                    .clipShape(Capsule())
+                    .clipShape(RoundedRectangle(cornerRadius: 16))
                 
                 Text(Date(timeIntervalSince1970: chat.timestamp).timeAgo())
                     .font(.footnote)
@@ -148,10 +148,3 @@ struct MessageBubble: View {
         }
     }
 }
-//extension Date {
-//    func timeAgo(shortened: Bool = false) -> String {
-//        let formatter = RelativeDateTimeFormatter()
-//        formatter.unitsStyle = shortened ? .abbreviated : .full
-//        return formatter.localizedString(for: self, relativeTo: Date())
-//    }
-//}

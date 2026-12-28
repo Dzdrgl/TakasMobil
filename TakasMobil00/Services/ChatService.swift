@@ -12,13 +12,9 @@ import Combine
 
 
 
-class ChatService: ObservableObject {
-    
-    @Published var userChats: [Chat] = []
-    
+class ChatService {
     static let chatCollection = AuthService.storeRoot.collection("chats")
     static let messagesCollection = AuthService.storeRoot.collection("messages")
-    static let conversationCollection = AuthService.storeRoot.collection("conversation")
     
     static func conversation(senderId: String, recipientId: String) -> CollectionReference {
         return chatCollection.document(senderId).collection("chats").document(recipientId).collection("conversation")
@@ -70,7 +66,6 @@ class ChatService: ObservableObject {
         }
     }
     
-    @MainActor
     static func getConversations(senderId: String, recipientId: String, onSuccess: @escaping ([Chat]) -> Void, onError: @escaping (_ error: String) -> Void) -> ListenerRegistration {
         return ChatService.conversation(senderId: senderId, recipientId: recipientId).addSnapshotListener { snapshot, error in
             if let error = error {
@@ -79,19 +74,11 @@ class ChatService: ObservableObject {
             }
             
             guard let snapshot = snapshot else {
-                onError("Unknown error occurred.")
+                onError("Mesajlar yüklenemedi.")
                 return
             }
             
-            let chats = snapshot.documents.compactMap { document -> Chat? in
-                guard let dict = document.data() as? [String: Any] else {
-                    return nil
-                }
-                
-                return try? Chat(fromDictionary: dict)
-            }
-            
-            onSuccess(chats)
+            onSuccess(snapshot.documents.compactMap { try? Chat(fromDictionary: $0.data()) })
         }
     }
 
@@ -101,7 +88,7 @@ class ChatService: ObservableObject {
     static func listenInbox(userId: String, onChange: @escaping ([(userId: String, message: Message)]) -> Void, onError: @escaping (_ error: String) -> Void) -> ListenerRegistration {
         userMessages(userId: userId).order(by: "timestamp", descending: true).addSnapshotListener { snapshot, error in
             guard let snapshot = snapshot else {
-                onError(error?.localizedDescription ?? "Unknown error occurred.")
+                onError(error?.localizedDescription ?? "Mesajlar yüklenemedi.")
                 return
             }
             onChange(snapshot.documents.compactMap { document in
