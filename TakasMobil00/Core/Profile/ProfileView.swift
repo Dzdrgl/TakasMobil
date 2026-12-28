@@ -14,6 +14,7 @@ struct ProfileView: View {
         return LinearGradient(gradient: Gradient(colors: [Color.gray, Color.blue]), startPoint: .topLeading, endPoint: .bottomTrailing)
     }
     
+    @EnvironmentObject var sessionStore: SessionStore
     var user : User
     @State private var userPosts : [PostModel] = []
     
@@ -74,7 +75,7 @@ struct ProfileView: View {
         .navigationTitle("Profil")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar{
-            if user.uid != Auth.auth().currentUser?.uid {
+            if user.uid != Auth.auth().currentUser?.uid, !sessionStore.isBlocked(user.uid) {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     NavigationLink(destination: ChatView(user: user)) {
                         Image(systemName: "arrow.up.message")
@@ -83,6 +84,7 @@ struct ProfileView: View {
                 }
             }
         }
+        .safetyActions(userId: user.uid)
         .onAppear{
             loadUserPosts()
         }

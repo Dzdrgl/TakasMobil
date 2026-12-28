@@ -19,7 +19,7 @@ struct FeedView: View {
         NavigationStack {
             ScrollView{
                 LazyVStack(spacing: 8){
-                    ForEach(profileService.updatedPosts){ post in
+                    ForEach(profileService.updatedPosts.filter { !session.isBlocked($0.ownerId) }){ post in
                         FeedCellView(post: post)
                         Divider()
                         

@@ -99,6 +99,22 @@ class TradeService {
         listen(to: offers.whereField("fromUserId", isEqualTo: userId), onChange: onChange, onError: onError)
     }
 
+    /// Bekleyen teklifleri kapatır: gönderilenler iptal edilir, gelenler reddedilir.
+    /// `otherUserId` verilirse yalnızca o kullanıcıyla olanlar kapanır.
+    static func closePendingOffers(of userId: String, with otherUserId: String? = nil) async throws {
+        let outgoing = try await offers.whereField("fromUserId", isEqualTo: userId).getDocuments().documents
+        let incoming = try await offers.whereField("toUserId", isEqualTo: userId).getDocuments().documents
+        let batch = AuthService.storeRoot.batch()
+        for document in outgoing + incoming {
+            guard let offer = try? TradeOffer(fromDictionary: document.data()), offer.status == .pending else { continue }
+            let isOutgoing = offer.fromUserId == userId
+            if let otherUserId = otherUserId, (isOutgoing ? offer.toUserId : offer.fromUserId) != otherUserId { continue }
+            let status: TradeOfferStatus = isOutgoing ? .cancelled : .rejected
+            batch.updateData(["status": status.rawValue], forDocument: offers.document(offer.id))
+        }
+        try await batch.commit()
+    }
+
     // MARK: - Yardımcılar
 
     private static func listen(to query: Query, onChange: @escaping ([TradeOffer]) -> Void, onError: @escaping (String) -> Void) -> ListenerRegistration {
@@ -131,8 +147,9 @@ class TradeService {
             }
             return nil
         }) { _, error in
-            if let error = error {
-                onError(error.localizedDescription)
+            if let error = error as NSError? {
+                let isDenied = error.domain == FirestoreErrorDomain && error.code == FirestoreErrorCode.permissionDenied.rawValue
+                onError(isDenied ? "Bu işlem için iznin yok." : error.localizedDescription)
             } else {
                 onSuccess()
             }
