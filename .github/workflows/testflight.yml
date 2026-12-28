@@ -35,13 +35,11 @@ jobs:
           printf '%s\n' "$FIREBASE_PLIST" > GoogleService-Info.plist
           plutil -lint GoogleService-Info.plist
 
-      - run: pod install
-
       # Signed during export, so no registered device or development certificate is needed.
       - name: Archive
         run: |
           xcodebuild archive -quiet \
-            -workspace TakasMobil00.xcworkspace \
+            -project TakasMobil00.xcodeproj \
             -scheme TakasMobil00 \
             -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/Takas.xcarchive" \

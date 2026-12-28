@@ -37,6 +37,13 @@ A listing is suggested when its category is one its potential partner wants. Res
 
 Listings whose owner wants something else are left out, and each listing appears once, paired with your best fit. The logic is in [`ListingMatcher.swift`](TakasMobil00/Models/ListingMatcher.swift).
 
+## Performance
+
+- **Startup:** the saved profile is shown from the local cache first, then refreshed from the server.
+- **Paging:** the feed loads 20 listings at a time, and favorites and suggestions query only the listings they need.
+- **Photos:** they are resized before upload, decoded off the main thread and kept in a size-limited memory cache.
+- **Shared requests:** rows that need the same profile or photo wait for a single download.
+
 ## Security
 
 The rules in [`firebase/`](firebase) enforce the swap flow on the server, so it does not rely on the app alone:
@@ -50,7 +57,7 @@ The rules in [`firebase/`](firebase) enforce the swap flow on the server, so it 
 
 ## Tests
 
-GitHub Actions runs both suites on every pull request and on pushes to `main`.
+GitHub Actions runs both suites on every pull request and on pushes to `main`. It also builds the app and launches it in the simulator.
 
 **Unit tests** cover the app logic that does not depend on Firebase. They run on macOS or Linux without Xcode:
 
@@ -74,7 +81,7 @@ npm test
 | Authentication | Firebase Authentication |
 | Database | Cloud Firestore (snapshot listeners, batched writes, transactions) |
 | Photos | Resized on the device and stored in Firestore, so no paid plan is needed |
-| Dependencies | CocoaPods |
+| Dependencies | Swift Package Manager |
 
 ## Project structure
 
@@ -92,14 +99,13 @@ Tests/            Unit tests
 
 ## Getting started
 
-**Requirements:** Xcode, CocoaPods, an iOS 16.0+ device or simulator, and a Firebase project.
+**Requirements:** Xcode 26.2 or later, an iOS 16.0+ device or simulator, and a Firebase project.
 
-1. Clone the repository and install the dependencies:
+1. Clone the repository:
 
    ```bash
    git clone https://github.com/Dzdrgl/TakasMobil.git
    cd TakasMobil
-   pod install
    ```
 
 2. In the [Firebase console](https://console.firebase.google.com), add an iOS app with the project's bundle identifier. Enable **Email/Password** sign-in and **Cloud Firestore**. The free Spark plan is enough.
@@ -112,7 +118,7 @@ Tests/            Unit tests
    npx firebase deploy --only firestore:rules --project <your-project-id>
    ```
 
-5. Open `TakasMobil00.xcworkspace` (not the `.xcodeproj`) and run the app.
+5. Open `TakasMobil00.xcodeproj` and run the app. Xcode downloads Firebase the first time.
 
 ## Screenshots
 
