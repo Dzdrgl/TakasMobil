@@ -17,6 +17,8 @@ Built with **Swift**, **SwiftUI** and **Firebase**.
 - **Search:** find listings by text, category and city, ignoring case and Turkish characters, or look up users by name
 - **Favorites:** like listings and view them in one place
 - **Profile:** edit your username, city and photo
+- **Safety:** report listings or users, and block people so neither side can message or send offers
+- **Account deletion:** remove your account together with your profile, listings, photos and sent messages
 
 ## How swap offers work
 
@@ -44,6 +46,7 @@ The rules in [`firebase/`](firebase) enforce the swap flow on the server, so it 
 - Only the receiver can accept an offer, and a listing can only be marked as traded as part of an accepted offer.
 - Photos are limited in size, cannot be replaced, and can only be deleted by their owner.
 - Conversations are readable only by the two people in them.
+- Blocked users cannot message each other or send offers, and reports can only be read in the Firebase console.
 
 ## Tests
 
