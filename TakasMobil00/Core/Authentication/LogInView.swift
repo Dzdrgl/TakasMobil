@@ -34,7 +34,7 @@ struct LogInView: View {
             return
         }
         
-        AuthService.signIn(email: email, password: password, onSuccess: { (user) in
+        AuthService.signIn(email: email.trimmingCharacters(in: .whitespaces), password: password, onSuccess: { (user) in
             DispatchQueue.main.async {
                 self.clear()
                 sessionStore.session = user
@@ -42,7 +42,6 @@ struct LogInView: View {
             }
         }) { errorMessage in
             DispatchQueue.main.async {
-                print("Error: \(errorMessage)")
                 error = errorMessage
                 showingAlert = true
             }
@@ -121,5 +120,6 @@ struct LogInView: View {
 struct LogInView_Previews: PreviewProvider {
     static var previews: some View {
         LogInView()
+            .environmentObject(SessionStore())
     }
 }
