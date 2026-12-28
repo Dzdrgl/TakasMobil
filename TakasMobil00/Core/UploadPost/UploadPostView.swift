@@ -25,6 +25,7 @@ struct UploadPostView: View {
     @State private var caption = ""
     @State private var description = ""
     @State private var category: ListingCategory?
+    @State private var wantedCategories: Set<ListingCategory> = []
     @State private var isUploading = false
     
     @State private var error: String = ""
@@ -69,6 +70,14 @@ struct UploadPostView: View {
                     }
                 }
                 .pickerStyle(.menu)
+
+                Menu {
+                    ForEach(ListingCategory.allCases) { category in
+                        Toggle(category.title, isOn: isWanted(category))
+                    }
+                } label: {
+                    Text(wantedCategoriesTitle)
+                }
 
                 Text("İlan Açıklaması")
                     .font(.title3)
@@ -141,6 +150,7 @@ struct UploadPostView: View {
         self.caption = ""
         self.description = ""
         self.category = nil
+        self.wantedCategories = []
         self.imageData = Data()
         self.postImage = nil
                             
@@ -153,6 +163,28 @@ struct UploadPostView: View {
         return nil
     }
     
+    /// Seçilenler, menüdeki sırayla.
+    private var selectedWantedCategories: [ListingCategory] {
+        ListingCategory.allCases.filter(wantedCategories.contains)
+    }
+
+    private var wantedCategoriesTitle: String {
+        guard !wantedCategories.isEmpty else { return "Karşılığında ne istersin?" }
+        return "İstediklerin: " + selectedWantedCategories.map(\.title).joined(separator: ", ")
+    }
+
+    private func isWanted(_ category: ListingCategory) -> Binding<Bool> {
+        Binding(get: {
+            wantedCategories.contains(category)
+        }, set: { isOn in
+            if isOn {
+                wantedCategories.insert(category)
+            } else {
+                wantedCategories.remove(category)
+            }
+        })
+    }
+
     func uploadPost() {
         if let error = errorCheck() {
             self.error = error
@@ -167,7 +199,7 @@ struct UploadPostView: View {
         }
 
         isUploading = true
-        PostService.uploadPost(caption: caption, geoLocation: sessionStore.session?.country ?? "", description: description, category: category, imageData: imageData, onSuccess: {
+        PostService.uploadPost(caption: caption, geoLocation: sessionStore.session?.country ?? "", description: description, category: category, wantedCategories: selectedWantedCategories, imageData: imageData, onSuccess: {
             isUploading = false
             clear()
         }) { errorMessage in
