@@ -37,7 +37,6 @@ class ProfileService: ObservableObject {
     }
     
     
-    @MainActor
     static func getAllUser(completion: @escaping (Result<[User], Error>) -> Void) {
         let userRef = Firestore.firestore().collection("users")
         userRef.getDocuments { (snapshot, error) in

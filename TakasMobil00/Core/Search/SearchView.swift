@@ -30,9 +30,9 @@ struct SearchView: View {
     }
 
     private var filteredUsers: [User] {
-        let text = filter.text.trimmingCharacters(in: .whitespaces)
+        let text = ListingFilter.normalize(filter.text.trimmingCharacters(in: .whitespaces))
         guard !text.isEmpty else { return users.allUser }
-        return users.allUser.filter { $0.username.localizedCaseInsensitiveContains(text) }
+        return users.allUser.filter { ListingFilter.normalize($0.username).contains(text) }
     }
 
     var body: some View {
@@ -60,6 +60,7 @@ struct SearchView: View {
             .navigationBarTitleDisplayMode(.inline)
             .onAppear {
                 listings.loadAllPosts()
+                users.load()
             }
         }
     }
