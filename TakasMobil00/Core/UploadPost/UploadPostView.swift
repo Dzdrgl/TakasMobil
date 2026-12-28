@@ -13,14 +13,7 @@ struct UploadPostView: View {
         return LinearGradient(gradient: Gradient(colors: [Color.green, Color.gray, Color.green]), startPoint: .top, endPoint: .bottom)
     }
     
-    @State private var sourceType: UIImagePickerController.SourceType = .photoLibrary
-    
-    @State private var showingActionSheet = false
-    @State private var showingImagePicker = false
-    
-    @State private var imageData: Data = Data()
-    @State private var pickedImage: Image?
-    @State private var postImage: Image?
+    @State private var photo: PickedPhoto?
     
     @State private var caption = ""
     @State private var description = ""
@@ -37,32 +30,26 @@ struct UploadPostView: View {
         NavigationStack{
             ScrollView {
             VStack{
-                Button{
-                    showingActionSheet = true
-                }label: {
-                    
-                    if let image = postImage {
-                        image
+                PhotoPickerButton(photo: $photo) {
+                    if let photo = photo {
+                        Image(uiImage: photo.image)
                             .resizable()
                             .scaledToFit()
-                            .frame(maxWidth: .infinity, maxHeight: 300)
                             .clipShape(RoundedRectangle(cornerRadius: 20))
+                            .frame(maxWidth: .infinity, maxHeight: 300)
                     } else {
-                        ZStack{
-                        
-                            Image(systemName: "arrow.triangle.2.circlepath.camera")
-                                .resizable()
-                                .scaledToFit()
-                                .foregroundColor(.black)
-                                .frame(width: 150, height: 150)
-                        }
+                        Image(systemName: "arrow.triangle.2.circlepath.camera")
+                            .resizable()
+                            .scaledToFit()
+                            .foregroundStyle(.black)
+                            .frame(width: 150, height: 150)
                     }
-                    
                 }
+                .accessibilityLabel("İlan fotoğrafı seç")
                 
                 TextField("Başlık bilgisini giriniz..", text: $caption)
                     .textFieldStyle(MyTextFieldStyle())
-                    .foregroundColor(.black)
+                    .foregroundStyle(.black)
                     .padding(.horizontal)
                 
                 Picker("Kategori", selection: $category) {
@@ -86,7 +73,7 @@ struct UploadPostView: View {
                     .fontWeight(.semibold)
                 
                 TextEditor(text: $description)
-                    .cornerRadius(10)
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
                     .frame(height: 100)
                     .padding(.horizontal)
                     
@@ -96,7 +83,7 @@ struct UploadPostView: View {
                     Text(isUploading ? "Yayınlanıyor..." : "Yayınla")
                         .padding()
                         .frame(width: 150)
-                        .foregroundColor(.blue)
+                        .foregroundStyle(.blue)
                         .background(Color.green.opacity(0.4))
                 }
                 .clipShape(Capsule())
@@ -115,37 +102,16 @@ struct UploadPostView: View {
                 .navigationTitle("Yeni İlan")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(placement: .navigationBarTrailing) {
+                    ToolbarItem(placement: .topBarTrailing) {
                         Button {
                             clear()
                         } label: {
                             Text("İptal")
-                                .foregroundColor(.blue)
+                                .foregroundStyle(.blue)
                         }
                     }
                 }
         }
-        .sheet(isPresented: $showingImagePicker, onDismiss: loadImage) {
-            ImagePicker(pickedImage: Binding(get: {
-                pickedImage ?? Image(systemName: "")
-            }, set: { newValue in
-                pickedImage = newValue
-            }), showImagePicker: $showingImagePicker, imageData: $imageData)
-        }
-        .actionSheet(isPresented: $showingActionSheet) {
-            ActionSheet(title: Text(""), buttons: [
-                .default(Text("Fotoğraflardan seç")) {
-                    self.sourceType = .photoLibrary
-                    self.showingImagePicker = true
-                },
-                .cancel()
-            ])
-        }
-    }
-    
-    func loadImage() {
-        guard let inputImage = pickedImage else { return }
-        postImage = inputImage
     }
     
     func clear(){
@@ -153,13 +119,11 @@ struct UploadPostView: View {
         self.description = ""
         self.category = nil
         self.wantedCategories = []
-        self.imageData = Data()
-        self.pickedImage = nil
-        self.postImage = nil
+        self.photo = nil
     }
     
     func errorCheck() -> String? {
-        if caption.trimmingCharacters(in: .whitespaces).isEmpty || imageData.isEmpty {
+        if caption.trimmingCharacters(in: .whitespaces).isEmpty || photo == nil {
             return "Lütfen tüm alanları doldurunuz."
         }
         return nil
@@ -201,14 +165,14 @@ struct UploadPostView: View {
             return
         }
 
-        guard let owner = sessionStore.session else {
+        guard let photo = photo, let owner = sessionStore.session else {
             self.error = "Oturum bulunamadı."
             showAlert = true
             return
         }
 
         isUploading = true
-        StorageService.savePost(owner: owner, caption: caption, geoLocation: owner.country, description: description, category: category, wantedCategories: selectedWantedCategories, imageData: imageData, onSuccess: {
+        StorageService.savePost(owner: owner, caption: caption, geoLocation: owner.country, description: description, category: category, wantedCategories: selectedWantedCategories, imageData: photo.data, onSuccess: {
             isUploading = false
             clear()
             alertTitle = "İlanın yayınlandı"

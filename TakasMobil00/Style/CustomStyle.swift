@@ -13,8 +13,8 @@ struct MyTextFieldStyle: TextFieldStyle {
         configuration
             .padding(10)
             .background(Color.black.opacity(0.4))
-            .foregroundColor(Color.black)
-            .cornerRadius(10)
+            .foregroundStyle(Color.black)
+            .clipShape(RoundedRectangle(cornerRadius: 10))
     }
 }
 

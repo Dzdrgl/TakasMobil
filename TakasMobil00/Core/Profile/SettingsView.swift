@@ -24,7 +24,7 @@ struct SettingsView: View {
                 HStack {
                     Text("E-Posta")
                     Spacer()
-                    Text(email).foregroundColor(.gray)
+                    Text(email).foregroundStyle(.gray)
                 }
                 Button("Şifre sıfırlama bağlantısı gönder") { sendPasswordReset() }
                     .disabled(email.isEmpty)
@@ -38,7 +38,7 @@ struct SettingsView: View {
                 HStack {
                     Text("Sürüm")
                     Spacer()
-                    Text(version).foregroundColor(.gray)
+                    Text(version).foregroundStyle(.gray)
                 }
             }
             Section {

@@ -24,7 +24,7 @@ struct MyPostView: View {
         List {
             if posts.isEmpty {
                 Text("Henüz ilanın yok.")
-                    .foregroundColor(.gray)
+                    .foregroundStyle(.gray)
             }
             ForEach(posts, id: \.postId) { post in
                 HStack {
@@ -33,7 +33,7 @@ struct MyPostView: View {
                     if post.isTraded == true {
                         Text("Takas edildi")
                             .font(.footnote.bold())
-                            .foregroundColor(.green)
+                            .foregroundStyle(.green)
                     }
                 }
                 .swipeActions(edge: .trailing, allowsFullSwipe: false) {

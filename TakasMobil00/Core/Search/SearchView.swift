@@ -89,7 +89,7 @@ struct SearchView: View {
         List {
             if filteredPosts.isEmpty {
                 Text("Uygun ilan bulunamadı.")
-                    .foregroundColor(.gray)
+                    .foregroundStyle(.gray)
             }
             ForEach(filteredPosts, id: \.postId) { post in
                 NavigationLink(destination: FeedDetailView(post: post)) {
@@ -105,7 +105,7 @@ struct SearchView: View {
             NavigationLink(destination: ProfileView(user: user)) {
                 HStack {
                     StoredImage(id: user.profileImageUrl, placeholder: "person")
-                        .scaledToFit()
+                        .scaledToFill()
                         .frame(width: 40, height: 40)
                         .clipShape(Circle())
                         .shadow(color: .gray, radius: 3)

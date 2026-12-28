@@ -24,7 +24,7 @@ struct CurrentUserProfileView: View {
                         VStack {
                             if let profileImageUrl = userData?.profileImageUrl {
                                 StoredImage(id: profileImageUrl, placeholder: "person")
-                                    .scaledToFit()
+                                    .scaledToFill()
                                     .frame(width: 130, height: 130)
                                     .clipShape(Circle())
                             } else {
@@ -39,12 +39,12 @@ struct CurrentUserProfileView: View {
                                 if let username = userData?.username {
                                     Text(username)
                                         .font(.title)
-                                        .foregroundColor(.black)
+                                        .foregroundStyle(.black)
                                 }
                                 if let country = userData?.country {
                                     Text(country)
                                         .font(.title3)
-                                        .foregroundColor(.black)
+                                        .foregroundStyle(.black)
                                 }
                             }
                         }
@@ -74,12 +74,12 @@ struct CurrentUserProfileView: View {
                                 sessionStore.logOut()
                             }) {
                                 Text("Çıkış Yap")
-                                    .foregroundColor(.red)
+                                    .foregroundStyle(.red)
                             }
                         }
                         .font(.headline.bold())
                         .padding()
-                        .foregroundColor(.black)
+                        .foregroundStyle(.black)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(.blue.opacity(0.1))
                         .clipShape(RoundedRectangle(cornerRadius: 20))

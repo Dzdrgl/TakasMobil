@@ -30,7 +30,7 @@ struct FeedCellView: View {
                 if let unwrappedUser = user {
                     NavigationLink(destination: ProfileView(user: unwrappedUser)) {
                         StoredImage(id: unwrappedUser.profileImageUrl, placeholder: "person.fill")
-                            .scaledToFit()
+                            .scaledToFill()
                             .frame(width: 40, height: 40)
                             .clipShape(Circle())
                             .shadow(color: .green, radius: 3)
@@ -44,7 +44,7 @@ struct FeedCellView: View {
                         Text(user?.country ?? "" )
                         Text(Date(timeIntervalSince1970: post.date).timeAgo())
                             .font(.footnote)
-                            .foregroundColor(.gray)
+                            .foregroundStyle(.gray)
                     }
                 }
                 Spacer()
@@ -65,10 +65,10 @@ struct FeedCellView: View {
                     }) {
                         Image(systemName: (self.postCardService.isLiked) ? "heart.fill" : "heart")
                             .frame(width: 30, height: 30, alignment: .center)
-                            .foregroundColor((self.postCardService.isLiked) ? .red : .black)
+                            .foregroundStyle((self.postCardService.isLiked) ? .red : .black)
                     }
                     .scaleEffect(animate ? animationScale : 1)
-                    .animation(.easeIn(duration: duration))
+                    .animation(.easeIn(duration: duration), value: animate)
                     
                     Text("\(self.postCardService.post.likeCount) fav")
                         .font(.footnote)
@@ -79,10 +79,14 @@ struct FeedCellView: View {
             
             
             NavigationLink(destination: FeedDetailView(post: post)) {
-                StoredImage(id: post.mediaUrl, placeholder: "camera")
-                    .aspectRatio(contentMode: .fill)
-                    .frame(width: UIScreen.main.bounds.size.width, height: 400, alignment: .center)
+                Color.clear
+                    .frame(height: 400)
+                    .overlay {
+                        StoredImage(id: post.mediaUrl, placeholder: "camera")
+                            .scaledToFill()
+                    }
                     .clipped()
+                    .contentShape(Rectangle())
                 
             }
             .offset(y: -10)
