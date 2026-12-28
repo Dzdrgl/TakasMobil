@@ -57,14 +57,28 @@ jobs:
           xcrun simctl boot "$device"
           xcrun simctl bootstatus "$device" -b
           xcrun simctl install "$device" "$app"
-          xcrun simctl launch "$device" $id
-          sleep 20
-          xcrun simctl io "$device" screenshot launch.png
+          xcrun simctl launch --stdout="$PWD/app.log" --stderr="$PWD/app.log" "$device" $id
+          # Hosted simulators are slow, so wait until something other than black is drawn.
+          drawn=no
+          for try in $(seq 1 20); do
+            sleep 15
+            xcrun simctl io "$device" screenshot launch.png
+            sips -s format bmp -z 60 30 launch.png --out small.bmp > /dev/null
+            if python3 -c 'import sys; d = open("small.bmp", "rb").read()[138:]; sys.exit(sum(b > 60 for b in d) < len(d) * 0.3 + len(d) // 4)'; then
+              drawn=yes
+              echo "First screen drawn by check $try"
+              sleep 5
+              xcrun simctl io "$device" screenshot launch.png
+              break
+            fi
+          done
+          tail -n 40 app.log
           xcrun simctl spawn "$device" launchctl list | grep $id || {
             echo "::error::The app stopped after launch"
             cat ~/Library/Logs/DiagnosticReports/TakasMobil00* 2>/dev/null | head -n 120
             exit 1
           }
+          [ $drawn = yes ] || { echo "::error::The screen stayed black"; exit 1; }
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -72,5 +86,6 @@ jobs:
           name: launch
           path: |
             launch.png
+            app.log
             TakasMobil00.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
           if-no-files-found: ignore
