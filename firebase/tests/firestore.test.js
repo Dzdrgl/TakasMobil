@@ -1,0 +1,186 @@
+import { after, before, beforeEach, describe, test } from 'node:test';
+import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
+import {
+  collection, deleteDoc, deleteField, doc, getDoc, getDocs, increment, query, runTransaction, setDoc, updateDoc, where, writeBatch,
+} from 'firebase/firestore';
+import { createEnvironment, listing, listingPaths, offer, seed, seedListing } from './helpers.js';
+
+let env;
+const as = (userId) => env.authenticatedContext(userId).firestore();
+const guest = () => env.unauthenticatedContext().firestore();
+
+before(async () => { env = await createEnvironment(); });
+beforeEach(() => env.clearFirestore());
+after(() => env.cleanup());
+
+describe('profiles', () => {
+  const profile = { uid: 'ali', username: 'ali', country: 'Sakarya', profileImageUrl: '' };
+
+  test('guests cannot read profiles', async () => {
+    await seed(env, { 'users/ali': profile });
+    await assertFails(getDoc(doc(guest(), 'users/ali')));
+    await assertSucceeds(getDoc(doc(as('bora'), 'users/ali')));
+  });
+
+  test('only the owner can write a profile', async () => {
+    await assertSucceeds(setDoc(doc(as('ali'), 'users/ali'), profile));
+    await assertFails(updateDoc(doc(as('bora'), 'users/ali'), { username: 'x' }));
+  });
+
+  test('a profile cannot contain an email, and an old one can be removed', async () => {
+    await assertFails(setDoc(doc(as('ali'), 'users/ali'), { ...profile, email: 'a@b.c' }));
+    await seed(env, { 'users/ali': { ...profile, email: 'a@b.c' } });
+    await assertSucceeds(updateDoc(doc(as('ali'), 'users/ali'), { email: deleteField() }));
+  });
+});
+
+describe('listings', () => {
+  const like = (db, postId, ownerId, userId, liked, amount = liked ? 1 : -1) => {
+    const batch = writeBatch(db);
+    for (const path of listingPaths(postId, ownerId)) {
+      batch.update(doc(db, path), { [`likes.${userId}`]: liked, likeCount: increment(amount) });
+    }
+    return batch.commit();
+  };
+
+  test('users publish only under their own name', async () => {
+    for (const path of [...listingPaths('a1', 'ali'), 'timeline/ali/timeline/a1']) {
+      await assertFails(setDoc(doc(as('bora'), path), listing('a1', 'ali')));
+      await assertSucceeds(setDoc(doc(as('ali'), path), listing('a1', 'ali')));
+    }
+  });
+
+  test('a new listing cannot start with likes or as traded', async () => {
+    await assertFails(setDoc(doc(as('ali'), 'allPosts/a1'), listing('a1', 'ali', { likeCount: 50 })));
+    await assertFails(setDoc(doc(as('ali'), 'allPosts/a1'), listing('a1', 'ali', { isTraded: true })));
+  });
+
+  test('users can like and unlike once', async () => {
+    await seedListing(env, 'a1', 'ali');
+    await assertSucceeds(like(as('bora'), 'a1', 'ali', 'bora', true));
+    await assertFails(like(as('bora'), 'a1', 'ali', 'bora', true));
+    await assertSucceeds(like(as('bora'), 'a1', 'ali', 'bora', false));
+  });
+
+  test('users cannot fake likes', async () => {
+    await seedListing(env, 'a1', 'ali');
+    await assertFails(like(as('bora'), 'a1', 'ali', 'can', true));
+    await assertFails(like(as('bora'), 'a1', 'ali', 'bora', true, 10));
+    await assertFails(updateDoc(doc(as('ali'), 'allPosts/a1'), { likeCount: 99 }));
+  });
+
+  test('nobody can mark a listing as traded without an offer', async () => {
+    await seedListing(env, 'a1', 'ali');
+    await assertFails(updateDoc(doc(as('bora'), 'allPosts/a1'), { isTraded: true }));
+    await assertFails(updateDoc(doc(as('ali'), 'allPosts/a1'), { isTraded: true, tradeOfferId: 'missing' }));
+  });
+
+  test('only the owner can delete', async () => {
+    await seedListing(env, 'a1', 'ali');
+    await assertFails(deleteDoc(doc(as('bora'), 'allPosts/a1')));
+    const db = as('ali');
+    const batch = writeBatch(db);
+    [...listingPaths('a1', 'ali'), 'timeline/ali/timeline/a1'].forEach((path) => batch.delete(doc(db, path)));
+    await assertSucceeds(batch.commit());
+  });
+});
+
+describe('swap offers', () => {
+  const id = 'a1_b1';
+  const send = (db, data = offer('a1', 'ali', 'b1', 'bora')) =>
+    runTransaction(db, async (transaction) => {
+      const ref = doc(db, `tradeOffers/${data.id}`);
+      await transaction.get(ref);
+      transaction.set(ref, data);
+    });
+  const answer = (db, status, offerId = id) => updateDoc(doc(db, `tradeOffers/${offerId}`), { status });
+  const accept = (db, posts = [['a1', 'ali'], ['b1', 'bora']], offerId = id) => {
+    const batch = writeBatch(db);
+    batch.update(doc(db, `tradeOffers/${offerId}`), { status: 'accepted' });
+    posts.flatMap(([postId, ownerId]) => listingPaths(postId, ownerId))
+      .forEach((path) => batch.update(doc(db, path), { isTraded: true, tradeOfferId: offerId }));
+    return batch.commit();
+  };
+
+  beforeEach(async () => {
+    await seedListing(env, 'a1', 'ali');
+    await seedListing(env, 'b1', 'bora');
+    await seedListing(env, 'c1', 'can');
+  });
+
+  test('a user can offer their own listing', () => assertSucceeds(send(as('ali'))));
+
+  test('invalid offers are refused', async () => {
+    await assertFails(send(as('can')));
+    await assertFails(send(as('ali'), offer('c1', 'ali', 'b1', 'bora')));
+    await assertFails(send(as('ali'), offer('a1', 'ali', 'b1', 'bora', { status: 'accepted' })));
+    await assertFails(send(as('ali'), offer('a1', 'ali', 'missing', 'bora')));
+  });
+
+  test('only participants can read an offer', async () => {
+    await seed(env, { [`tradeOffers/${id}`]: offer('a1', 'ali', 'b1', 'bora') });
+    await assertSucceeds(getDoc(doc(as('bora'), `tradeOffers/${id}`)));
+    await assertFails(getDoc(doc(as('can'), `tradeOffers/${id}`)));
+    await assertSucceeds(getDocs(query(collection(as('bora'), 'tradeOffers'), where('toUserId', '==', 'bora'))));
+    await assertFails(getDocs(collection(as('bora'), 'tradeOffers')));
+  });
+
+  test('the receiver rejects and the sender cancels, not the other way around', async () => {
+    await seed(env, { [`tradeOffers/${id}`]: offer('a1', 'ali', 'b1', 'bora') });
+    await assertFails(answer(as('ali'), 'rejected'));
+    await assertFails(answer(as('bora'), 'cancelled'));
+    await assertFails(answer(as('can'), 'rejected'));
+    await assertSucceeds(answer(as('bora'), 'rejected'));
+    await assertFails(answer(as('ali'), 'cancelled'));
+  });
+
+  test('a closed offer can be sent again by its sender', async () => {
+    await seed(env, { [`tradeOffers/${id}`]: offer('a1', 'ali', 'b1', 'bora', { status: 'cancelled' }) });
+    await assertFails(answer(as('bora'), 'pending'));
+    await assertSucceeds(send(as('ali')));
+  });
+
+  test('only the receiver can accept, together with both listings', async () => {
+    await seed(env, { [`tradeOffers/${id}`]: offer('a1', 'ali', 'b1', 'bora') });
+    await assertFails(accept(as('ali')));
+    await assertFails(answer(as('bora'), 'accepted'));
+    await assertFails(accept(as('bora'), [['b1', 'bora']]));
+    await assertFails(accept(as('bora'), [['a1', 'ali'], ['b1', 'bora'], ['c1', 'can']]));
+    await assertSucceeds(accept(as('bora')));
+  });
+
+  test('a listing cannot be traded twice', async () => {
+    await seed(env, {
+      [`tradeOffers/${id}`]: offer('a1', 'ali', 'b1', 'bora'),
+      'tradeOffers/c1_b1': offer('c1', 'can', 'b1', 'bora'),
+    });
+    await assertSucceeds(accept(as('bora')));
+    await assertFails(accept(as('bora'), [['c1', 'can'], ['b1', 'bora']], 'c1_b1'));
+    await assertFails(send(as('can'), offer('c1', 'can', 'a1', 'ali')));
+  });
+});
+
+describe('chat', () => {
+  const path = 'chats/ali/chats/bora/conversation/m1';
+  const message = { senderId: 'ali', recipientId: 'bora', textMessage: 'selam' };
+
+  test('only the two people can read a conversation', async () => {
+    await seed(env, { [path]: message });
+    for (const userId of ['ali', 'bora']) {
+      await assertSucceeds(getDocs(collection(as(userId), 'chats/ali/chats/bora/conversation')));
+    }
+    await assertFails(getDocs(collection(as('can'), 'chats/ali/chats/bora/conversation')));
+  });
+
+  test('messages cannot be sent as someone else', async () => {
+    await assertFails(setDoc(doc(as('bora'), path), message));
+    await assertSucceeds(setDoc(doc(as('ali'), path), message));
+  });
+
+  test('a sender updates both inboxes but reads only their own', async () => {
+    await assertSucceeds(setDoc(doc(as('ali'), 'messages/ali/messages/bora'), { userId: 'bora' }));
+    await assertSucceeds(setDoc(doc(as('ali'), 'messages/bora/messages/ali'), { userId: 'ali' }));
+    await assertFails(setDoc(doc(as('can'), 'messages/bora/messages/ali'), { userId: 'ali' }));
+    await assertFails(getDocs(collection(as('ali'), 'messages/bora/messages')));
+  });
+});

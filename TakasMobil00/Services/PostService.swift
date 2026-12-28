@@ -34,6 +34,8 @@ class PostService{
         let storagePostRef = StorageService.storagePostId(postId: postId)
         let metadata = StorageMetadata()
         metadata.contentType = "image/jpg"
+        // Storage kuralları fotoğrafın sahibini buradan bilir.
+        metadata.customMetadata = ["ownerId": userId]
 
         StorageService.savePostImage(userId: userId,geoLocation: geoLocation,description:description, caption: caption, postId: postId, imageData: imageData, metadata: metadata, storagePostRef: storagePostRef, onSuccess: onSuccess , onError: onError)
     }

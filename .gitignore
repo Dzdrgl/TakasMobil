@@ -11,3 +11,7 @@ Pods/
 
 # Firebase project configuration
 GoogleService-Info.plist
+
+# Firebase rules tests
+node_modules/
+*-debug.log
