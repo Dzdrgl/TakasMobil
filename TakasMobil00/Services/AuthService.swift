@@ -7,7 +7,6 @@
 
 import Foundation
 import FirebaseAuth
-import FirebaseStorage
 import FirebaseFirestore
 
 class AuthService{
@@ -31,12 +30,7 @@ class AuthService{
             }
             guard let userId = authData?.user.uid else {return}
             
-            let storageProfileUserId = StorageService.storageProfileId(userId: userId)
-            
-            let metaData = StorageMetadata()
-            metaData.contentType = "image/jpg"
-            
-            StorageService.saveProfileImage(userId: userId, username: username, country: country, imageData: imageData, metaData: metaData, storageProfileImageRef: storageProfileUserId, onSuccess: onSuccess, onError: onError)
+            StorageService.createProfile(userId: userId, username: username, country: country, imageData: imageData, onSuccess: onSuccess, onError: onError)
         }
     }
     

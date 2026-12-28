@@ -8,7 +8,6 @@
 import Foundation
 import FirebaseAuth
 import FirebaseFirestore
-import FirebaseStorage
 
 class PostService{
     
@@ -24,20 +23,6 @@ class PostService{
         }
     static func TimelineUserId(userId: String) -> DocumentReference {
         return timeline.document(userId)
-    }
-
-    static func uploadPost(caption: String, geoLocation:String, description:String, category: ListingCategory, wantedCategories: [ListingCategory], imageData: Data, onSuccess: @escaping()-> Void, onError: @escaping(_ errorMessage: String) -> Void){
-        guard let userId = Auth.auth ().currentUser?.uid else {return}
-
-        let postId = PostService.PostsUserId(userId: userId).collection("posts").document().documentID
-
-        let storagePostRef = StorageService.storagePostId(postId: postId)
-        let metadata = StorageMetadata()
-        metadata.contentType = "image/jpg"
-        // Storage kuralları fotoğrafın sahibini buradan bilir.
-        metadata.customMetadata = ["ownerId": userId]
-
-        StorageService.savePostImage(userId: userId,geoLocation: geoLocation,description:description, category: category, wantedCategories: wantedCategories, caption: caption, postId: postId, imageData: imageData, metadata: metadata, storagePostRef: storagePostRef, onSuccess: onSuccess , onError: onError)
     }
 
     static func loadPost(postId: String, onSuccess: @escaping(_ post: PostModel)-> Void) {
@@ -100,15 +85,13 @@ class PostService{
             batch.deleteDocument(ref)
         }
         batch.deleteDocument(TimelineUserId(userId: post.ownerId).collection("timeline").document(post.postId))
+        if !post.mediaUrl.isEmpty {
+            batch.deleteDocument(StorageService.images.document(post.mediaUrl))
+        }
         batch.commit { error in
             if let error = error {
                 onError(error.localizedDescription)
                 return
-            }
-            StorageService.storagePostId(postId: post.postId).delete { error in
-                if let error = error {
-                    print("Error deleting post image: \(error.localizedDescription)")
-                }
             }
             onSuccess()
         }

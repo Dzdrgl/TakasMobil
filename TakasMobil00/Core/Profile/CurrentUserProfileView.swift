@@ -7,7 +7,6 @@
 
 import SwiftUI
 import FirebaseAuth
-import SDWebImageSwiftUI
 struct CurrentUserProfileView: View {
     @EnvironmentObject var sessionStore: SessionStore
     @State private var showingProfile = false
@@ -24,9 +23,7 @@ struct CurrentUserProfileView: View {
                     HStack {
                         VStack {
                             if let profileImageUrl = userData?.profileImageUrl {
-                                WebImage(url: URL(string: profileImageUrl))
-                                    .resizable()
-                                    .placeholder(Image(systemName: "person"))
+                                StoredImage(id: profileImageUrl, placeholder: "person")
                                     .scaledToFit()
                                     .frame(width: 130, height: 130)
                                     .clipShape(Circle())
