@@ -35,11 +35,6 @@ class StorageService {
 
     /// İlan ve fotoğrafı tek seferde yazılır; biri başarısız olursa hiçbiri kaydedilmez.
     static func savePost(owner: User, caption: String, geoLocation: String, description: String, category: ListingCategory, wantedCategories: [ListingCategory], imageData: Data, onSuccess: @escaping () -> Void, onError: @escaping (_ errorMessage: String) -> Void) {
-        guard let image = imageData.compressedForUpload() else {
-            onError("Fotoğraf işlenemedi. Lütfen başka bir fotoğraf dene.")
-            return
-        }
-
         let imageRef = images.document(UUID().uuidString)
         let postId = PostService.AllPosts.document().documentID
         let post = PostModel(
@@ -61,7 +56,7 @@ class StorageService {
         do {
             let fields = try post.asDictionary()
             let batch = AuthService.storeRoot.batch()
-            batch.setData(["ownerId": owner.uid, "data": image], forDocument: imageRef)
+            batch.setData(["ownerId": owner.uid, "data": imageData], forDocument: imageRef)
             for ref in PostService.postReferences(ownerId: owner.uid, postId: postId) {
                 batch.setData(fields, forDocument: ref)
             }
@@ -70,6 +65,7 @@ class StorageService {
                 if let error = error {
                     onError(error.localizedDescription)
                 } else {
+                    PostService.lastChange = Date()
                     onSuccess()
                 }
             }
@@ -79,16 +75,12 @@ class StorageService {
     }
 
     static func createProfile(userId: String, username: String, country: String, imageData: Data, onSuccess: @escaping (_ user: User) -> Void, onError: @escaping (_ errorMessage: String) -> Void) {
-        guard let image = imageData.compressedForUpload() else {
-            onError("Fotoğraf işlenemedi. Lütfen başka bir fotoğraf dene.")
-            return
-        }
         let imageRef = images.document(UUID().uuidString)
         let user = User(uid: userId, username: username, profileImageUrl: imageRef.documentID, country: country)
 
         do {
             let batch = AuthService.storeRoot.batch()
-            batch.setData(["ownerId": userId, "data": image], forDocument: imageRef)
+            batch.setData(["ownerId": userId, "data": imageData], forDocument: imageRef)
             batch.setData(try user.asDictionary(), forDocument: AuthService.getUserId(userId: userId))
             batch.commit { error in
                 if let error = error {
@@ -109,12 +101,8 @@ class StorageService {
         let batch = AuthService.storeRoot.batch()
 
         if let imageData = imageData {
-            guard let image = imageData.compressedForUpload() else {
-                onError("Fotoğraf işlenemedi. Lütfen başka bir fotoğraf dene.")
-                return
-            }
             let imageRef = images.document(UUID().uuidString)
-            batch.setData(["ownerId": user.uid, "data": image], forDocument: imageRef)
+            batch.setData(["ownerId": user.uid, "data": imageData], forDocument: imageRef)
             fields["profileImageUrl"] = imageRef.documentID
             newImageId = imageRef.documentID
         }
@@ -125,6 +113,7 @@ class StorageService {
                 onError(error.localizedDescription)
                 return
             }
+            AuthService.forgetProfile(userId: user.uid)
             if newImageId != nil {
                 deleteImage(id: user.profileImageUrl)
             }

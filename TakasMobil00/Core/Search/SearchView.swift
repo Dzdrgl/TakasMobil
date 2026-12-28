@@ -19,20 +19,19 @@ struct SearchView: View {
     }
 
     @EnvironmentObject var sessionStore: SessionStore
-    @StateObject private var users = SearchService()
-    @StateObject private var listings = ProfileService()
+    @StateObject private var search = SearchService()
     @State private var scope = Scope.listings
     @State private var filter = ListingFilter()
 
     private let cities = TemelVeriler().ilAdlari
 
     private var filteredPosts: [PostModel] {
-        listings.updatedPosts.filter { filter.matches($0) && !sessionStore.isBlocked($0.ownerId) }
+        search.posts.filter { filter.matches($0) && !sessionStore.isBlocked($0.ownerId) }
     }
 
     private var filteredUsers: [User] {
         let text = ListingFilter.normalize(filter.text.trimmingCharacters(in: .whitespaces))
-        let visible = users.allUser.filter { !sessionStore.isBlocked($0.uid) }
+        let visible = search.users.filter { !sessionStore.isBlocked($0.uid) }
         guard !text.isEmpty else { return visible }
         return visible.filter { ListingFilter.normalize($0.username).contains(text) }
     }
@@ -60,9 +59,11 @@ struct SearchView: View {
             .background(gardient.opacity(0.5).blur(radius: 10).ignoresSafeArea(.all))
             .navigationTitle("Ara")
             .navigationBarTitleDisplayMode(.inline)
-            .onAppear {
-                listings.loadAllPosts()
-                users.load()
+            .task(id: scope) {
+                switch scope {
+                case .listings: await search.loadPosts()
+                case .users: await search.loadUsers()
+                }
             }
         }
     }

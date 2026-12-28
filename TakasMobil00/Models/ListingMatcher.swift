@@ -20,6 +20,12 @@ struct MatchSuggestion: Identifiable {
 
 /// Kullanıcının ilanları için takas edilebilecek ilanları önerir.
 enum ListingMatcher {
+    /// Takas edilmemiş ilanların karşılığında istenen kategoriler; yalnızca bunlar indirilir.
+    static func wantedCategories(in mine: [PostModel]) -> [ListingCategory] {
+        let wanted = Set(mine.filter { $0.isTraded != true }.flatMap(\.wantedListingCategories))
+        return ListingCategory.allCases.filter(wanted.contains)
+    }
+
     /// Her ilan en fazla bir kez, kullanıcının ona en uygun ilanıyla önerilir.
     static func suggestions(for userId: String, in posts: [PostModel]) -> [MatchSuggestion] {
         let available = posts.filter { $0.isTraded != true }

@@ -85,17 +85,10 @@ struct ProfileView: View {
             }
         }
         .safetyActions(userId: user.uid)
-        .onAppear{
-            loadUserPosts()
-        }
+        .task { await loadUserPosts() }
     }
-    private func loadUserPosts() {
-        PostService.loadUserPosts(userId: user.uid) { posts in
-            DispatchQueue.main.async {
-                self.userPosts = posts
-            }
-        }
-        
+    private func loadUserPosts() async {
+        guard let posts = try? await PostService.userPosts(userId: user.uid) else { return }
+        userPosts = posts.sorted { $0.date > $1.date }
     }
 }
-

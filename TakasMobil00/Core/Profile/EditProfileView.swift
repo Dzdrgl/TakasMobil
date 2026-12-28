@@ -22,7 +22,7 @@ struct EditProfileView: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            PhotoPickerButton(photo: $photo) {
+            PhotoPickerButton(photo: $photo, maxSide: 400) {
                 profileImage
                     .frame(width: 130, height: 130)
                     .clipShape(Circle())

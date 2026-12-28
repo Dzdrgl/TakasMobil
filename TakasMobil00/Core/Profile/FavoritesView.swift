@@ -31,20 +31,19 @@ struct FavoritesView: View {
         }
         .navigationTitle("Favoriler")
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear(perform: load)
+        .task { await load() }
     }
 
-    private func load() {
+    private func load() async {
         guard let userId = Auth.auth().currentUser?.uid else { return }
-        PostService.getAllPosts(onSuccess: { allPosts in
-            posts = allPosts
-                .filter { $0.likes[userId] == true && $0.isTraded != true }
+        do {
+            posts = try await PostService.likedPosts(userId: userId)
+                .filter { $0.isTraded != true }
                 .sorted { $0.date > $1.date }
             error = nil
-            isLoading = false
-        }, onError: { message in
-            error = message
-            isLoading = false
-        })
+        } catch {
+            self.error = "Favoriler yüklenemedi."
+        }
+        isLoading = false
     }
 }
