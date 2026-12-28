@@ -1,7 +1,7 @@
 import { after, before, beforeEach, describe, test } from 'node:test';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
 import {
-  collection, deleteDoc, deleteField, doc, getDoc, getDocs, increment, query, runTransaction, setDoc, updateDoc, where, writeBatch,
+  Bytes, collection, deleteDoc, deleteField, doc, getDoc, getDocs, increment, query, runTransaction, setDoc, updateDoc, where, writeBatch,
 } from 'firebase/firestore';
 import { createEnvironment, listing, listingPaths, offer, seed, seedListing } from './helpers.js';
 
@@ -82,6 +82,34 @@ describe('listings', () => {
     const batch = writeBatch(db);
     [...listingPaths('a1', 'ali'), 'timeline/ali/timeline/a1'].forEach((path) => batch.delete(doc(db, path)));
     await assertSucceeds(batch.commit());
+  });
+});
+
+describe('photos', () => {
+  const photo = (ownerId, size = 3) => ({ ownerId, data: Bytes.fromUint8Array(new Uint8Array(size)) });
+
+  test('a listing and its photo are published together', async () => {
+    const db = as('ali');
+    const batch = writeBatch(db);
+    batch.set(doc(db, 'images/p1'), photo('ali'));
+    [...listingPaths('a1', 'ali'), 'timeline/ali/timeline/a1']
+      .forEach((path) => batch.set(doc(db, path), listing('a1', 'ali', { mediaUrl: 'p1' })));
+    await assertSucceeds(batch.commit());
+    await assertSucceeds(getDoc(doc(as('bora'), 'images/p1')));
+    await assertFails(getDoc(doc(guest(), 'images/p1')));
+  });
+
+  test('photos must be small, binary and owned by the uploader', async () => {
+    await assertFails(setDoc(doc(as('bora'), 'images/p1'), photo('ali')));
+    await assertFails(setDoc(doc(as('ali'), 'images/p1'), photo('ali', 300001)));
+    await assertFails(setDoc(doc(as('ali'), 'images/p1'), { ownerId: 'ali', data: 'text' }));
+  });
+
+  test('photos cannot be replaced, and only the owner can delete them', async () => {
+    await assertSucceeds(setDoc(doc(as('ali'), 'images/p1'), photo('ali')));
+    await assertFails(setDoc(doc(as('bora'), 'images/p1'), photo('bora')));
+    await assertFails(deleteDoc(doc(as('bora'), 'images/p1')));
+    await assertSucceeds(deleteDoc(doc(as('ali'), 'images/p1')));
   });
 });
 

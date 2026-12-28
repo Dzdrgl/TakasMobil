@@ -6,7 +6,6 @@ export const createEnvironment = () =>
   initializeTestEnvironment({
     projectId: 'demo-takasmobil',
     firestore: { rules: readFileSync('firestore.rules', 'utf8') },
-    storage: { rules: readFileSync('storage.rules', 'utf8') },
   });
 
 export const listing = (postId, ownerId, extra = {}) => ({
