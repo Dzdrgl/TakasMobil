@@ -199,7 +199,7 @@ struct UploadPostView: View {
         }
 
         isUploading = true
-        PostService.uploadPost(caption: caption, geoLocation: sessionStore.session?.country ?? "", description: description, category: category, wantedCategories: selectedWantedCategories, imageData: imageData, onSuccess: {
+        StorageService.savePost(caption: caption, geoLocation: sessionStore.session?.country ?? "", description: description, category: category, wantedCategories: selectedWantedCategories, imageData: imageData, onSuccess: {
             isUploading = false
             clear()
         }) { errorMessage in

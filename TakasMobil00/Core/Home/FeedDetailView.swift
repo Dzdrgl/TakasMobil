@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import SDWebImageSwiftUI
 import FirebaseAuth
 
 struct FeedDetailView: View {
@@ -22,9 +21,7 @@ struct FeedDetailView: View {
     var body: some View {
         ScrollView{
             HStack{
-                WebImage(url: URL(string: user?.profileImageUrl ?? post.profile))
-                    .resizable()
-                    .placeholder(Image(systemName: "person"))
+                StoredImage(id: user?.profileImageUrl ?? post.profile, placeholder: "person")
                     .scaledToFit()
                     .frame(width: 40, height: 40)
                     .clipShape(Circle())
@@ -45,9 +42,7 @@ struct FeedDetailView: View {
             }
             .padding(.leading,8)
             .padding(.trailing,8)
-            WebImage(url: URL(string: post.mediaUrl))
-                .resizable()
-                .placeholder(Image(systemName: "camera"))
+            StoredImage(id: post.mediaUrl, placeholder: "camera")
                 .aspectRatio(contentMode: .fill)
                 .frame(width: UIScreen.main.bounds.size.width, height: 400, alignment: .center)
                 .clipped()

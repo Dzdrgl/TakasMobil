@@ -5,7 +5,6 @@
 
 import SwiftUI
 import FirebaseAuth
-import SDWebImageSwiftUI
 
 /// Kullanıcının, seçtiği kendi ilanını karşı ilana karşılık teklif ettiği ekran.
 struct SendOfferView: View {
@@ -96,9 +95,7 @@ struct ListingRow: View {
 
     var body: some View {
         HStack {
-            WebImage(url: URL(string: mediaUrl))
-                .resizable()
-                .placeholder(Image(systemName: "photo"))
+            StoredImage(id: mediaUrl, placeholder: "photo")
                 .scaledToFill()
                 .frame(width: 50, height: 50)
                 .clipShape(RoundedRectangle(cornerRadius: 10))

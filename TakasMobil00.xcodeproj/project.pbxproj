@@ -58,6 +58,8 @@
 		8A0000000000000000001008 /* ListingFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A0000000000000000000008 /* ListingFilter.swift */; };
 		8A0000000000000000001009 /* ListingMatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A0000000000000000000009 /* ListingMatcher.swift */; };
 		8A000000000000000000100A /* MatchSuggestionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A000000000000000000000A /* MatchSuggestionsView.swift */; };
+		8A000000000000000000100B /* ImageCompression.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A000000000000000000000B /* ImageCompression.swift */; };
+		8A000000000000000000100C /* StoredImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A000000000000000000000C /* StoredImage.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -116,6 +118,8 @@
 		8A0000000000000000000008 /* ListingFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListingFilter.swift; sourceTree = "<group>"; };
 		8A0000000000000000000009 /* ListingMatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListingMatcher.swift; sourceTree = "<group>"; };
 		8A000000000000000000000A /* MatchSuggestionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchSuggestionsView.swift; sourceTree = "<group>"; };
+		8A000000000000000000000B /* ImageCompression.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageCompression.swift; sourceTree = "<group>"; };
+		8A000000000000000000000C /* StoredImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoredImage.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -183,6 +187,7 @@
 		892B0D412A5C30CE0025F030 /* Style */ = {
 			isa = PBXGroup;
 			children = (
+				8A000000000000000000000C /* StoredImage.swift */,
 				892B0D422A5C30FE0025F030 /* CustomStyle.swift */,
 			);
 			path = Style;
@@ -243,6 +248,7 @@
 		89791BDD2A5ACB6700B0A744 /* Extensions */ = {
 			isa = PBXGroup;
 			children = (
+				8A000000000000000000000B /* ImageCompression.swift */,
 				890B957C2A456BE700B6A303 /* Extensions.swift */,
 				890B95992A456D6B00B6A303 /* ImagePicker.swift */,
 				89E610672A64245100B9D940 /* PostPicker.swift */,
@@ -461,6 +467,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				8A000000000000000000100C /* StoredImage.swift in Sources */,
+				8A000000000000000000100B /* ImageCompression.swift in Sources */,
 				8A000000000000000000100A /* MatchSuggestionsView.swift in Sources */,
 				8A0000000000000000001009 /* ListingMatcher.swift in Sources */,
 				8A0000000000000000001008 /* ListingFilter.swift in Sources */,
