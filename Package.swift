@@ -10,6 +10,8 @@ let package = Package(
             name: "TakasCore",
             path: "TakasMobil00/Models",
             sources: [
+                "ListingCategory.swift",
+                "ListingFilter.swift",
                 "PostModel.swift",
                 "TradeOffer.swift"
             ]

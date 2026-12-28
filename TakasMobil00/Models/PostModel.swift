@@ -7,7 +7,7 @@
 import Foundation
 
 class PostModel: Encodable, Decodable,Identifiable{
-    init(caption: String, likes: [String : Bool], geoLocation: String, description: String,ownerId: String, postId: String, username: String, profile: String, mediaUrl: String, date: Double, likeCount: Int) {
+    init(caption: String, likes: [String : Bool], geoLocation: String, description: String,ownerId: String, postId: String, username: String, profile: String, mediaUrl: String, date: Double, likeCount: Int, category: ListingCategory? = nil) {
         self.caption = caption
         self.likes = likes
         self.geoLocation = geoLocation
@@ -19,6 +19,7 @@ class PostModel: Encodable, Decodable,Identifiable{
         self.mediaUrl = mediaUrl
         self.date = date
         self.likeCount = likeCount
+        self.category = category?.rawValue
     }
     
     var caption: String
@@ -32,12 +33,17 @@ class PostModel: Encodable, Decodable,Identifiable{
     var mediaUrl: String
     var date: Double
     var likeCount: Int
-    // Eski ilanlarda bu alan yok, bu yüzden opsiyonel.
+    // Eski ilanlarda bu alanlar yok, bu yüzden opsiyonel.
     var isTraded: Bool?
+    var category: String?
     
 }
 
 extension PostModel {
+    var listingCategory: ListingCategory? {
+        category.flatMap(ListingCategory.init(rawValue:))
+    }
+
     var tradeListing: TradeListing {
         TradeListing(postId: postId, ownerId: ownerId, username: username, caption: caption, mediaUrl: mediaUrl)
     }
