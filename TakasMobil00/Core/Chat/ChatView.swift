@@ -10,6 +10,7 @@ import FirebaseAuth
 import FirebaseFirestore
 struct ChatView: View {
     @Environment(\.dismiss) var dismiss
+    @EnvironmentObject var sessionStore: SessionStore
     @Environment(\.presentationMode) var presentationMode
     
     var user: User
@@ -101,22 +102,13 @@ struct ChatView: View {
     }
     
     func sendMessage() {
-        guard !message.isEmpty, Auth.auth().currentUser != nil else {
-            return
-        }
-        
-        ChatService.sendMessage(
-            message: message,
-            recipientId: user.uid,
-            recipientProfileUrl: user.profileImageUrl,
-            recipientUsername: user.username,
-            onSuccess: {
-                self.message = ""
-            },
-            onError: { error in
-                print("Error sending message: \(error)")
-            }
-        )
+        guard !message.isEmpty, let sender = sessionStore.session else { return }
+
+        ChatService.sendMessage(message, from: sender, to: user, onSuccess: {
+            self.message = ""
+        }, onError: { error in
+            print("Error sending message: \(error)")
+        })
     }
     
     func stopListeningForMessages() {
