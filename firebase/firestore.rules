@@ -14,6 +14,14 @@ service cloud.firestore {
       return request.resource.data.diff(resource.data).affectedKeys();
     }
 
+    function isBlocked(ownerId, userId) {
+      return exists(/databases/$(database)/documents/blocks/$(ownerId)/blocked/$(userId));
+    }
+
+    function canContact(senderId, recipientId) {
+      return !isBlocked(recipientId, senderId) && !isBlocked(senderId, recipientId);
+    }
+
     // ---- Profiles ----
 
     match /users/{userId} {
@@ -115,7 +123,8 @@ service cloud.firestore {
         && data.id == offerId
         && offerId == data.offered.postId + '_' + data.requested.postId
         && isAvailable(data.offered, data.fromUserId)
-        && isAvailable(data.requested, data.toUserId);
+        && isAvailable(data.requested, data.toUserId)
+        && canContact(data.fromUserId, data.toUserId);
     }
 
     function isMarkedTraded(postId, offerId) {
@@ -153,7 +162,8 @@ service cloud.firestore {
       allow read: if signedIn() && request.auth.uid in [senderId, recipientId];
       allow create: if isUser(senderId)
         && request.resource.data.senderId == senderId
-        && request.resource.data.recipientId == recipientId;
+        && request.resource.data.recipientId == recipientId
+        && canContact(senderId, recipientId);
     }
 
     // Inbox previews: each user keeps one entry per person they talk to.
@@ -161,7 +171,29 @@ service cloud.firestore {
       allow read: if isUser(ownerId);
       allow create, update: if signedIn()
         && request.auth.uid in [ownerId, peerId]
-        && request.resource.data.userId == peerId;
+        && request.resource.data.userId == peerId
+        && canContact(ownerId, peerId);
+    }
+
+    // ---- Safety ----
+
+    match /blocks/{ownerId}/blocked/{userId} {
+      allow read, delete: if isUser(ownerId);
+      allow create, update: if isUser(ownerId)
+        && userId != ownerId
+        && request.resource.data.keys().hasOnly(['createdAt']);
+    }
+
+    // Reports can only be read in the Firebase console. One per reporter and target.
+    match /reports/{reportId} {
+      allow create, update: if isUser(request.resource.data.reporterId)
+        && request.resource.data.keys().hasOnly(['reporterId', 'reportedUserId', 'postId', 'reason', 'createdAt'])
+        && request.resource.data.reportedUserId is string
+        && request.resource.data.reportedUserId != request.auth.uid
+        && request.resource.data.postId is string
+        && request.resource.data.reason in ['spam', 'inappropriate', 'fraud', 'other']
+        && reportId == request.auth.uid + '_' + (request.resource.data.postId == ''
+          ? request.resource.data.reportedUserId : request.resource.data.postId);
     }
   }
 }
