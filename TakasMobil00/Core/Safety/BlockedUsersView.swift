@@ -14,7 +14,7 @@ struct BlockedUsersView: View {
         List {
             if sessionStore.blockedUserIds.isEmpty {
                 Text("Engellediğin kullanıcı yok.")
-                    .foregroundColor(.gray)
+                    .foregroundStyle(.gray)
             }
             ForEach(sessionStore.blockedUserIds.sorted(), id: \.self) { userId in
                 HStack {

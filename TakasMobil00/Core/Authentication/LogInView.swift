@@ -49,11 +49,11 @@ struct LogInView: View {
         
     }
     var body: some View {
-        NavigationView {
+        NavigationStack {
             VStack {
                 Text("Takas")
                     .font(.system(size: 48, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white.opacity(0.8))
+                    .foregroundStyle(.white.opacity(0.8))
                     .padding(.top, 50)
                 
                 Spacer()
@@ -66,7 +66,7 @@ struct LogInView: View {
                         TextField("E-Posta", text: $email)
                             .textFieldStyle(MyTextFieldStyle())
                             .padding(.trailing, 30)
-                            .autocapitalization(.none)
+                            .textInputAutocapitalization(.never)
 
                     }
                     
@@ -94,14 +94,16 @@ struct LogInView: View {
                 }){
                     Text("Giriş Yap")
                         .padding()
-                        .foregroundColor(.white)
+                        .foregroundStyle(.white)
                         .frame(width: 160, height: 60)
                         .background(.blue.opacity(0.85))
                         .font(.title)
-                        .cornerRadius(10)
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
                 }
-                .alert(isPresented: $showingAlert) {
-                    Alert(title: Text("Hata"), message: Text(error), dismissButton: .default(Text ("Tamam") ) )
+                .alert("Hata", isPresented: $showingAlert) {
+                    Button("Tamam", role: .cancel) { }
+                } message: {
+                    Text(error)
                 }
                 Spacer()
                 NavigationLink(destination: SignUpView()) {
@@ -117,9 +119,7 @@ struct LogInView: View {
     }
 }
 
-struct LogInView_Previews: PreviewProvider {
-    static var previews: some View {
-        LogInView()
-            .environmentObject(SessionStore())
-    }
+#Preview {
+    LogInView()
+        .environmentObject(SessionStore())
 }

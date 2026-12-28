@@ -23,7 +23,7 @@ struct FeedDetailView: View {
         ScrollView{
             HStack{
                 StoredImage(id: user?.profileImageUrl ?? post.profile, placeholder: "person")
-                    .scaledToFit()
+                    .scaledToFill()
                     .frame(width: 40, height: 40)
                     .clipShape(Circle())
                     .shadow(color: .blue, radius: 3)
@@ -31,22 +31,26 @@ struct FeedDetailView: View {
                 VStack{
                     Text(user?.username ?? post.username)
                         .font(.title2)
-                        .foregroundColor(.black)
+                        .foregroundStyle(.black)
 
                     if user != nil{
                         Text(user!.country)
                             .font(.footnote)
-                            .foregroundColor(.black)
+                            .foregroundStyle(.black)
                     }
                 }
                 Spacer()
             }
             .padding(.leading,8)
             .padding(.trailing,8)
-            StoredImage(id: post.mediaUrl, placeholder: "camera")
-                .aspectRatio(contentMode: .fill)
-                .frame(width: UIScreen.main.bounds.size.width, height: 400, alignment: .center)
+            Color.clear
+                .frame(height: 400)
+                .overlay {
+                    StoredImage(id: post.mediaUrl, placeholder: "camera")
+                        .scaledToFill()
+                }
                 .clipped()
+                .contentShape(Rectangle())
             VStack {
                 
                 Text(post.caption)
@@ -56,12 +60,12 @@ struct FeedDetailView: View {
                 if let category = post.listingCategory {
                     Text(category.title)
                         .font(.footnote)
-                        .foregroundColor(.gray)
+                        .foregroundStyle(.gray)
                 }
                 if !post.wantedListingCategories.isEmpty {
                     Text("Karşılığında: " + post.wantedListingCategories.map(\.title).joined(separator: ", "))
                         .font(.footnote)
-                        .foregroundColor(.gray)
+                        .foregroundStyle(.gray)
                 }
                 Text(post.description)
                     .padding(.top, 1)
@@ -73,7 +77,7 @@ struct FeedDetailView: View {
             if post.isTraded == true {
                 Text("Bu ilan takas edildi")
                     .fontWeight(.semibold)
-                    .foregroundColor(.green)
+                    .foregroundStyle(.green)
             } else if !isOwnPost && !sessionStore.isBlocked(post.ownerId) {
                 Button("Takas Teklif Et") {
                     showingOfferSheet = true
@@ -90,11 +94,11 @@ struct FeedDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar{
             if let unwrappedUser = user, !isOwnPost, !sessionStore.isBlocked(post.ownerId) {
-                ToolbarItem(placement: .navigationBarTrailing) {
+                ToolbarItem(placement: .topBarTrailing) {
                     NavigationLink(destination: ChatView(user: unwrappedUser, post: post)) {
                         Image(systemName: "arrow.up.message")
                             .imageScale(.large)
-                            .foregroundColor(.blue)
+                            .foregroundStyle(.blue)
                     }
                 }
             }

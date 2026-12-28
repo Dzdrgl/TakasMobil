@@ -42,11 +42,11 @@ struct ChatView: View {
             messageList
             HStack {
                 TextField("Mesaj yaz", text: $message)
-                    .textFieldStyle(RoundedBorderTextFieldStyle())
+                    .textFieldStyle(.roundedBorder)
                 
                 Button(action: sendMessage) {
                     Image(systemName: "paperplane.fill")
-                        .foregroundColor(.blue)
+                        .foregroundStyle(.blue)
                 }
                 .disabled(trimmedMessage.isEmpty)
                 .accessibilityLabel("Gönder")
@@ -129,14 +129,14 @@ struct MessageBubble: View {
             VStack(alignment: chat.isCurrentUser ? .trailing : .leading) {
                 Text(chat.textMessage)
                     .padding(8)
-                    .foregroundColor(.white)
+                    .foregroundStyle(.white)
                     .background(chat.isCurrentUser ? Color.blue : Color.gray)
                     .clipShape(RoundedRectangle(cornerRadius: 16))
                 
                 Text(Date(timeIntervalSince1970: chat.timestamp).timeAgo())
                     .font(.footnote)
                     .fontWeight(.thin)
-                    .foregroundColor(.gray)
+                    .foregroundStyle(.gray)
             }
             .alignmentGuide(chat.isCurrentUser ? .trailing : .leading) { _ in
                 0

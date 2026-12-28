@@ -24,10 +24,10 @@ struct ForgetPassView: View {
             TextField("E-Posta", text: $ePosta)
                 .padding()
                 .font(.title)
-                .foregroundColor(.white)
+                .foregroundStyle(.white)
                 .textFieldStyle(MyTextFieldStyle())
                 .keyboardType(.emailAddress)
-                .autocapitalization(.none)
+                .textInputAutocapitalization(.never)
             
             Spacer()
             Button("Bağlantı Gönder") {
@@ -37,8 +37,8 @@ struct ForgetPassView: View {
             .frame(width: 260, height: 60)
             .background(buttonBackGroundGradient.blur(radius: 20))
             .font(.system(size: 26))
-            .foregroundColor(.white)
-            .cornerRadius(10)
+            .foregroundStyle(.white)
+            .clipShape(RoundedRectangle(cornerRadius: 10))
             
             Spacer()
         }
@@ -63,8 +63,6 @@ struct ForgetPassView: View {
     }
 }
 
-struct ForgetPassView_Previews: PreviewProvider {
-    static var previews: some View {
-        ForgetPassView()
-    }
+#Preview {
+    ForgetPassView()
 }

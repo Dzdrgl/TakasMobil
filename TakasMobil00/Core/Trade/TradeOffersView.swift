@@ -65,7 +65,7 @@ struct TradeOffersView: View {
             List {
                 if offers.isEmpty {
                     Text("Henüz teklif yok.")
-                        .foregroundColor(.gray)
+                        .foregroundStyle(.gray)
                 }
                 ForEach(offers) { offer in
                     TradeOfferRow(
@@ -111,11 +111,11 @@ struct TradeOfferRow: View {
                 Spacer()
                 Text(offer.status.title)
                     .font(.footnote.bold())
-                    .foregroundColor(statusColor)
+                    .foregroundStyle(statusColor)
             }
             ListingRow(caption: offer.offered.caption, mediaUrl: offer.offered.mediaUrl)
             Image(systemName: "arrow.up.arrow.down")
-                .foregroundColor(.gray)
+                .foregroundStyle(.gray)
                 .frame(width: 50)
             ListingRow(caption: offer.requested.caption, mediaUrl: offer.requested.mediaUrl)
 

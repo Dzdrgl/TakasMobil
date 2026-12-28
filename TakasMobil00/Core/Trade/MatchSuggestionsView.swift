@@ -18,10 +18,10 @@ struct MatchSuggestionsView: View {
                 ProgressView()
             } else if let error = error {
                 Text(error)
-                    .foregroundColor(.red)
+                    .foregroundStyle(.red)
             } else if suggestions.isEmpty {
                 Text("Henüz öneri yok. İlan yayınlarken karşılığında istediğin kategorileri seçersen uygun ilanları burada görürsün.")
-                    .foregroundColor(.gray)
+                    .foregroundStyle(.gray)
             }
             ForEach(suggestions.filter { !sessionStore.isBlocked($0.theirs.ownerId) }) { suggestion in
                 NavigationLink(destination: FeedDetailView(post: suggestion.theirs)) {
@@ -55,15 +55,15 @@ struct MatchSuggestionRow: View {
             ListingRow(caption: suggestion.theirs.caption, mediaUrl: suggestion.theirs.mediaUrl)
             Text("Senin ilanın: \(suggestion.mine.caption)")
                 .font(.footnote)
-                .foregroundColor(.gray)
+                .foregroundStyle(.gray)
             HStack {
                 if suggestion.isMutual {
                     Label("Karşılıklı eşleşme", systemImage: "arrow.left.arrow.right")
-                        .foregroundColor(.green)
+                        .foregroundStyle(.green)
                 }
                 if suggestion.isSameCity {
                     Label("Aynı şehir", systemImage: "mappin.and.ellipse")
-                        .foregroundColor(.blue)
+                        .foregroundStyle(.blue)
                 }
             }
             .font(.footnote.bold())
