@@ -13,7 +13,7 @@ struct ChatListView: View {
         return LinearGradient(gradient: Gradient(colors: [Color.blue, Color.gray, Color.blue]), startPoint: .top, endPoint: .bottom)
     }
     
-    @StateObject var viewModel = SearchService()
+    @StateObject private var inbox = ChatInbox()
     
     private let gridItems: [GridItem] = [
         GridItem(.flexible(), spacing: 1),
@@ -23,28 +23,39 @@ struct ChatListView: View {
         NavigationView {
             ScrollView {
                 LazyVGrid(columns: gridItems, spacing: 5) {
-                    ForEach(viewModel.allUser, id: \.self) { user in
-                        if let currentUser = Auth.auth().currentUser, user.uid != currentUser.uid {
-                            NavigationLink(destination: ChatView(user: user)) {
-                                UserRowView(user: user)
-                                    
-                            }.padding(.leading, 10)
-                                .padding(.trailing, 10)
+                    ForEach(inbox.previews) { preview in
+                        NavigationLink(destination: ChatView(user: preview.user)) {
+                            UserRowView(user: preview.user, lastMessage: preview.message.lastMessage)
                         }
+                        .padding(.horizontal, 10)
                     }
                 }
                 .padding(.top, 10)
+
+                if let error = inbox.errorMessage {
+                    Text(error)
+                        .foregroundColor(.red)
+                        .padding()
+                } else if inbox.previews.isEmpty {
+                    Text("Henüz mesajın yok. Bir ilandan veya profilden mesaj gönderebilirsin.")
+                        .foregroundColor(.gray)
+                        .multilineTextAlignment(.center)
+                        .padding()
+                }
             }
             .navigationTitle("Chat")
             .navigationBarBackButtonHidden(true)
             .background(gradient.opacity(0.5))
             
         }
+        .onAppear { inbox.start() }
+        .onDisappear { inbox.stop() }
     }
 }
 
 struct UserRowView: View {
     let user: User
+    let lastMessage: String
     
     var body: some View {
         HStack {
@@ -59,12 +70,15 @@ struct UserRowView: View {
             VStack(alignment: .leading) {
                 Text(user.username)
                     .fontWeight(.semibold)
-                    .padding()
+                Text(lastMessage)
+                    .font(.footnote)
+                    .lineLimit(1)
             }
             
             Spacer()
         }
         .padding(.horizontal)
+        .padding(.vertical, 8)
         .foregroundColor(.black)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(.blue.opacity(0.5))

@@ -61,15 +61,14 @@ struct CurrentUserProfileView: View {
                             NavigationLink("İlanlarım") {
                                 MyPostView()
                             }
-                            Button(action: {
-                                // Ayarlar
-                            }) {
-                                Text("Ayarlar")
+                            NavigationLink("Takas Teklifleri") {
+                                TradeOffersView()
                             }
-                            Button(action: {
-                                // Favoriler
-                            }) {
-                                Text("Favoriler")
+                            NavigationLink("Ayarlar") {
+                                SettingsView()
+                            }
+                            NavigationLink("Favoriler") {
+                                FavoritesView()
                             }
                             Button(action: {
                                 sessionStore.logOut()
@@ -93,14 +92,20 @@ struct CurrentUserProfileView: View {
             .navigationTitle("Profile")
             .navigationBarTitleDisplayMode(.inline)
         }
-        .onAppear {
-            AuthService.getUserData(userId: Auth.auth().currentUser!.uid) { result in
-                switch result {
-                case .success(let user):
-                    userData = user
-                case .failure(let error):
-                    print("Error retrieving user data: \(error.localizedDescription)")
-                }
+        .onAppear(perform: loadUserData)
+        .onChange(of: sessionStore.session) { _ in
+            loadUserData()
+        }
+    }
+
+    private func loadUserData() {
+        guard let userId = Auth.auth().currentUser?.uid else { return }
+        AuthService.getUserData(userId: userId) { result in
+            switch result {
+            case .success(let user):
+                userData = user
+            case .failure(let error):
+                print("Error retrieving user data: \(error.localizedDescription)")
             }
         }
     }

@@ -17,7 +17,7 @@ class ProfileService: ObservableObject {
     @Published var userChats: [Chat] = []
     
     func updateFeed() {
-        updatedPosts = (allPosts).sorted(by: { $0.date > $1.date })
+        updatedPosts = allPosts.filter { $0.isTraded != true }.sorted(by: { $0.date > $1.date })
     }
     func loadUserPosts(userId: String) {
         PostService.loadUserPosts(userId: userId) { [weak self] posts in

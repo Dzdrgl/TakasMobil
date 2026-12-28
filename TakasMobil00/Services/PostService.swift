@@ -67,27 +67,51 @@ class PostService{
             for doc in snap.documents{
                 let dict = doc.data()
                 guard let post = try? PostModel.init(fromDictionary: dict) else{
-                    return
+                    continue
                 }
                 posts.append(post)
             }
             onSuccess(posts)
         }
     }
-    static func deletePost(postId: String, onCompletion: @escaping (Bool) -> Void) {
-        let postRef = posts.document(postId)
-        
-        postRef.delete { error in
+    /// İlanın uygulamada okunan iki kopyası.
+    static func postReferences(ownerId: String, postId: String) -> [DocumentReference] {
+        [PostsUserId(userId: ownerId).collection("posts").document(postId), AllPosts.document(postId)]
+    }
+
+    static func updateLike(post: PostModel, userId: String, liked: Bool, onCompletion: @escaping (Error?) -> Void) {
+        let changes: [String: Any] = [
+            "likes.\(userId)": liked,
+            "likeCount": FieldValue.increment(Int64(liked ? 1 : -1))
+        ]
+        let batch = AuthService.storeRoot.batch()
+        for ref in postReferences(ownerId: post.ownerId, postId: post.postId) {
+            batch.updateData(changes, forDocument: ref)
+        }
+        batch.commit(completion: onCompletion)
+        TimelineUserId(userId: post.ownerId).collection("timeline").document(post.postId).updateData(changes)
+    }
+
+    static func deletePost(post: PostModel, onSuccess: @escaping () -> Void, onError: @escaping (_ errorMessage: String) -> Void) {
+        let batch = AuthService.storeRoot.batch()
+        for ref in postReferences(ownerId: post.ownerId, postId: post.postId) {
+            batch.deleteDocument(ref)
+        }
+        batch.deleteDocument(TimelineUserId(userId: post.ownerId).collection("timeline").document(post.postId))
+        batch.commit { error in
             if let error = error {
-                // Error occurred while deleting the post
-                print("Error deleting post: \(error)")
-                onCompletion(false)
-            } else {
-                // Successfully deleted the post
-                onCompletion(true)
+                onError(error.localizedDescription)
+                return
             }
+            StorageService.storagePostId(postId: post.postId).delete { error in
+                if let error = error {
+                    print("Error deleting post image: \(error.localizedDescription)")
+                }
+            }
+            onSuccess()
         }
     }
+
     static func getAllPosts(onSuccess: @escaping ([PostModel]) -> Void, onError: @escaping (String) -> Void) {
         allPosts.getDocuments { (snapshot, error) in
             if let error = error {
@@ -105,7 +129,7 @@ class PostService{
             for doc in documents{
                 let dict = doc.data()
                 guard let post = try? PostModel.init(fromDictionary: dict) else{
-                    return
+                    continue
                 }
                 allPosts.append(post)
             }

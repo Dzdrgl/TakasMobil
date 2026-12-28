@@ -21,32 +21,31 @@ class PostCardService: ObservableObject{
             isLiked = false
             return
         }
-        isLiked = (post.likes["\(Auth.auth().currentUser!.uid)"] == true) ? true : false
+        isLiked = post.likes[currentUserID] == true
     }
 
-    
     func like() {
-        post.likeCount += 1
-        isLiked = true
-        
-        PostService.PostsUserId(userId: post.ownerId).collection("posts").document(post.postId).updateData(["likeCount": post.likeCount, "\(Auth.auth().currentUser!.uid)": true])
-        
-        PostService.AllPosts.document(post.postId).updateData( ["likeCount": post.likeCount, "\(Auth.auth().currentUser!.uid)": true])
-        
-        PostService.TimelineUserId(userId: post.ownerId).collection("timeline").document(post.postId).updateData(["likeCount": post.likeCount, "\(Auth.auth().currentUser!.uid)": true])
-    
+        setLiked(true)
     }
-
 
     func unlike() {
-        post.likeCount -= 1
-        isLiked = false
-        
-        PostService.PostsUserId(userId: post.ownerId).collection("posts").document(post.postId).updateData(["likeCount": post.likeCount, "\(Auth.auth().currentUser!.uid)": false])
-        
-        PostService.AllPosts.document(post.postId).updateData( ["likeCount": post.likeCount, "\(Auth.auth().currentUser!.uid)": false])
-        
-        PostService.TimelineUserId(userId: post.ownerId).collection("timeline").document(post.postId).updateData(["likeCount": post.likeCount, "\(Auth.auth().currentUser!.uid)": false])
-    
+        setLiked(false)
+    }
+
+    private func setLiked(_ liked: Bool) {
+        guard let userId = Auth.auth().currentUser?.uid, liked != isLiked else { return }
+        apply(liked, userId: userId)
+        PostService.updateLike(post: post, userId: userId, liked: liked) { [weak self] error in
+            // Yazma başarısızsa ekrandaki değişikliği geri al.
+            if error != nil {
+                self?.apply(!liked, userId: userId)
+            }
+        }
+    }
+
+    private func apply(_ liked: Bool, userId: String) {
+        post.likes[userId] = liked
+        post.likeCount += liked ? 1 : -1
+        isLiked = liked
     }
 }
