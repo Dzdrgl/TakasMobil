@@ -61,6 +61,9 @@ struct CurrentUserProfileView: View {
                             NavigationLink("İlanlarım") {
                                 MyPostView()
                             }
+                            NavigationLink("Eşleşme Önerileri") {
+                                MatchSuggestionsView()
+                            }
                             NavigationLink("Takas Teklifleri") {
                                 TradeOffersView()
                             }

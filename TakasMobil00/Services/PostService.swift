@@ -26,7 +26,7 @@ class PostService{
         return timeline.document(userId)
     }
 
-    static func uploadPost(caption: String, geoLocation:String, description:String, category: ListingCategory, imageData: Data, onSuccess: @escaping()-> Void, onError: @escaping(_ errorMessage: String) -> Void){
+    static func uploadPost(caption: String, geoLocation:String, description:String, category: ListingCategory, wantedCategories: [ListingCategory], imageData: Data, onSuccess: @escaping()-> Void, onError: @escaping(_ errorMessage: String) -> Void){
         guard let userId = Auth.auth ().currentUser?.uid else {return}
 
         let postId = PostService.PostsUserId(userId: userId).collection("posts").document().documentID
@@ -37,7 +37,7 @@ class PostService{
         // Storage kuralları fotoğrafın sahibini buradan bilir.
         metadata.customMetadata = ["ownerId": userId]
 
-        StorageService.savePostImage(userId: userId,geoLocation: geoLocation,description:description, category: category, caption: caption, postId: postId, imageData: imageData, metadata: metadata, storagePostRef: storagePostRef, onSuccess: onSuccess , onError: onError)
+        StorageService.savePostImage(userId: userId,geoLocation: geoLocation,description:description, category: category, wantedCategories: wantedCategories, caption: caption, postId: postId, imageData: imageData, metadata: metadata, storagePostRef: storagePostRef, onSuccess: onSuccess , onError: onError)
     }
 
     static func loadPost(postId: String, onSuccess: @escaping(_ post: PostModel)-> Void) {
