@@ -34,7 +34,10 @@ struct ImagePicker: UIViewControllerRepresentable {
             self.parent = parent
         }
         func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey : Any]) {
-            let uiImage  = info[.editedImage] as! UIImage
+            guard let uiImage = (info[.editedImage] ?? info[.originalImage]) as? UIImage else {
+                parent.showImagePicker = false
+                return
+            }
             parent.pickedImage = Image(uiImage: uiImage)
             
             if let mediaData = uiImage.jpegData(compressionQuality: 0.5){
