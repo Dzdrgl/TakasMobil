@@ -29,7 +29,7 @@ class StorageService{
         return storageChat.child(chatId)
     }
     
-    static func savePostImage(userId:String,geoLocation:String ,description: String, caption: String, postId: String, imageData: Data, metadata: StorageMetadata, storagePostRef: StorageReference, onSuccess: @escaping() -> Void, onError: @escaping(_ errorMessage: String) -> Void){
+    static func savePostImage(userId:String,geoLocation:String ,description: String, category: ListingCategory, caption: String, postId: String, imageData: Data, metadata: StorageMetadata, storagePostRef: StorageReference, onSuccess: @escaping() -> Void, onError: @escaping(_ errorMessage: String) -> Void){
         
         storagePostRef.putData(imageData,metadata: metadata){ (StorageMetadata, error) in
             
@@ -61,7 +61,8 @@ class StorageService{
                         profile: currentUser.photoURL?.absoluteString ?? "",
                         mediaUrl: metaImageUrl,
                         date: Date().timeIntervalSince1970,
-                        likeCount: 0
+                        likeCount: 0,
+                        category: category
                     )
                     
                     

@@ -57,6 +57,11 @@ struct FeedDetailView: View {
                     .fontWeight(.semibold)
                     .frame(maxWidth: .infinity, alignment: .center)
                     .font(.footnote)
+                if let category = post.listingCategory {
+                    Text(category.title)
+                        .font(.footnote)
+                        .foregroundColor(.gray)
+                }
                 Text(post.description)
                     .padding(.top, 1)
                     .frame(maxWidth: .infinity, alignment: .leading)
