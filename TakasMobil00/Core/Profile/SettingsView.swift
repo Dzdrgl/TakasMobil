@@ -43,7 +43,7 @@ struct SettingsView: View {
 
     private func sendPasswordReset() {
         Auth.auth().sendPasswordReset(withEmail: email) { error in
-            alertMessage = error?.localizedDescription ?? "Bağlantı \(email) adresine gönderildi."
+            alertMessage = error.map(AuthService.message(for:)) ?? "Bağlantı \(email) adresine gönderildi."
             showAlert = true
         }
     }

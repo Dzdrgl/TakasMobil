@@ -9,12 +9,11 @@ import SwiftUI
 import FirebaseAuth
 
 struct SignUpView: View {
+    @EnvironmentObject var sessionStore: SessionStore
     let backGroundGradient = LinearGradient(gradient: Gradient(colors: [Color.blue, Color.green]), startPoint: .topLeading, endPoint: .bottomTrailing)
     let temelVeriler = TemelVeriler()
     
-    @State private var firebaseError: String?
-    
-    @State private var isShowingLogInView = false
+    @State private var isSaving = false
     @State private var showingAlert = false
     @State private var error:String = ""
     
@@ -30,15 +29,6 @@ struct SignUpView: View {
     @State private var imageData: Data = Data ()
     @State private var sourceType: UIImagePickerController.SourceType = .photoLibrary
     
-    func clear(){
-        self.email     = ""
-        self.username  = ""
-        self.password  = ""
-        self.imageData = Data()
-        self.profileImage = Image(systemName: "person.circle.fill")
-        
-    }
-    
     func loadImage(){
         guard let inputImage = pickedImage else {return
         }
@@ -48,7 +38,10 @@ struct SignUpView: View {
     func errorCheck() -> String? {
         if username.trimmingCharacters(in: .whitespaces).isEmpty || password.trimmingCharacters (in: .whitespaces).isEmpty || email.trimmingCharacters (in: .whitespaces).isEmpty || imageData.isEmpty{
             
-            return "Lütfen tüm alanları doldurunuz."
+            return "Lütfen fotoğraf dahil tüm alanları doldurunuz."
+        }
+        if country.isEmpty {
+            return "Lütfen şehrini seç."
         }
         return nil
     }
@@ -60,14 +53,14 @@ struct SignUpView: View {
             return
         }
         
-        AuthService.signUp(username: username, email: email, password: password, country: country, imageData: imageData, onSuccess: { user in
-            self.clear()
-            isShowingLogInView = true
-            
+        isSaving = true
+        AuthService.signUp(username: username.trimmingCharacters(in: .whitespaces), email: email.trimmingCharacters(in: .whitespaces), password: password, country: country, imageData: imageData, onSuccess: { user in
+            // Oturum zaten açık; ContentView ana ekrana geçer.
+            sessionStore.session = user
         })
             {
             (errorMessage) in
-            print("Error \(errorMessage)")
+            isSaving = false
             self.error = errorMessage
             self.showingAlert = true
             return
@@ -100,6 +93,7 @@ struct SignUpView: View {
                     TextField("\(Image(systemName: "envelope")) E-Posta", text: $email)
                     SecureField("\(Image(systemName: "lock"))  Şifre ", text: $password)
                     Picker("Şehir seçin", selection: $country) {
+                        Text("Şehir seçin").tag("")
                         ForEach(temelVeriler.ilAdlari, id: \.self) { result in
                             Text(result)
                         }
@@ -112,11 +106,9 @@ struct SignUpView: View {
                 .padding(.init(top: 5, leading: 30, bottom: 5, trailing: 30))
     
                 Button(action: {
-                    Task{
-                        signUp()
-                    }
+                    signUp()
                 }){
-                    Text("Kayıt Ol")
+                    Text(isSaving ? "Kaydediliyor..." : "Kayıt Ol")
                         .foregroundColor(.white)
                         .padding()
                         .frame(width: 160, height: 60, alignment: .center)
@@ -124,9 +116,7 @@ struct SignUpView: View {
                         .font(.title2)
                         .cornerRadius(10)
                 }
-                .fullScreenCover(isPresented: $isShowingLogInView){
-                    LogInView()
-                }
+                .disabled(isSaving)
                 .alert(isPresented: $showingAlert){
                     Alert(title: Text("Hata"), message: Text(error), dismissButton: .cancel(Text("Tamam")))
                 }
@@ -161,5 +151,6 @@ struct SignUpView: View {
 struct SignUpView_Previews: PreviewProvider {
     static var previews: some View {
         SignUpView()
+            .environmentObject(SessionStore())
     }
 }
