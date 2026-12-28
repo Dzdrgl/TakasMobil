@@ -10,6 +10,7 @@ Built with **Swift**, **SwiftUI** and **Firebase**.
 
 - **Accounts:** sign up with a profile photo and city, sign in, and reset your password by email
 - **Listings:** publish items with a photo, title, category and description, browse the feed, and delete your own listings
+- **Match suggestions:** choose the categories you want in return and see the listings that fit yours
 - **Swap offers:** offer one of your listings for another; the receiver can accept or reject, and the sender can cancel
 - **Live updates:** incoming and outgoing offers update in real time
 - **Messaging:** real-time one-to-one chat, started from a listing or a profile
@@ -23,6 +24,16 @@ Built with **Swift**, **SwiftUI** and **Firebase**.
 2. The offer is stored as `pending` in the `tradeOffers` collection. The document ID is built from the two listing IDs, so the same offer cannot be pending twice.
 3. The receiver accepts or rejects it, or the sender cancels it. Only pending offers can change.
 4. Accepting an offer updates the offer and both listings in a single Firestore transaction. The transaction first checks that both listings still exist and have not been traded, so a listing cannot be swapped twice.
+
+## How suggestions work
+
+A listing is suggested when its category is one its potential partner wants. Results are ranked in this order:
+
+1. **Mutual matches**, where each owner wants the other's category, come before owners who stated no preference.
+2. Listings in the same city come first within each group.
+3. Newer listings break ties.
+
+Listings whose owner wants something else are left out, and each listing appears once, paired with your best fit. The logic is in [`ListingMatcher.swift`](TakasMobil00/Models/ListingMatcher.swift).
 
 ## Security
 
@@ -68,7 +79,7 @@ npm test
 TakasMobil00/
 ├── App/          App entry point and root view
 ├── Core/         Screens: Authentication, Home, Trade, Chat, Profile, Search, UploadPost, TabBar
-├── Models/       PostModel, ListingFilter, TradeOffer, User, Chat, Message
+├── Models/       PostModel, ListingFilter, ListingMatcher, TradeOffer, User, Chat, Message
 ├── Services/     Firebase access: auth, posts, trades, chat, storage
 ├── Extensions/   Helpers and the image picker
 └── Style/        Shared styles
