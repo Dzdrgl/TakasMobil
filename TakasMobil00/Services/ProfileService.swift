@@ -11,22 +11,12 @@ import FirebaseAuth
 import FirebaseFirestore
 
 class ProfileService: ObservableObject {
-    @Published var posts: [PostModel] = []
     @Published var allPosts: [PostModel] = []
     @Published var updatedPosts : [PostModel] = []
-    @Published var userChats: [Chat] = []
     
     func updateFeed() {
         updatedPosts = allPosts.filter { $0.isTraded != true }.sorted(by: { $0.date > $1.date })
     }
-    func loadUserPosts(userId: String) {
-        PostService.loadUserPosts(userId: userId) { [weak self] posts in
-            DispatchQueue.main.async {
-                self?.posts = posts
-            }
-        }
-    }
-    
     func loadAllPosts() {
         PostService.getAllPosts(onSuccess: { posts in
             self.allPosts = posts

@@ -9,8 +9,6 @@ import FirebaseAuth
 
 struct MyPostView: View {
     
-    @StateObject private var profileService = ProfileService()
-    
     @State private var posts: [PostModel] = []
     @State private var postToDelete: PostModel?
     @State private var showDeleteAlert = false

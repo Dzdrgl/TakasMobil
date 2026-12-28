@@ -10,7 +10,6 @@ import SwiftUI
 struct FeedView: View {
     @EnvironmentObject var session: SessionStore
     @StateObject var profileService = ProfileService()
-    @State private var selectedPost: PostModel?
     var gradient: LinearGradient{
         return LinearGradient(gradient: Gradient(colors: [Color.blue, Color.gray, Color.blue]), startPoint: .top, endPoint: .bottom)
     }
