@@ -27,6 +27,13 @@ describe('profiles', () => {
     await assertFails(updateDoc(doc(as('bora'), 'users/ali'), { username: 'x' }));
   });
 
+  test('the verified badge needs a confirmed email', async () => {
+    await seed(env, { 'users/ali': profile });
+    const verified = env.authenticatedContext('ali', { email_verified: true }).firestore();
+    await assertFails(updateDoc(doc(as('ali'), 'users/ali'), { emailVerified: true }));
+    await assertSucceeds(updateDoc(doc(verified, 'users/ali'), { emailVerified: true }));
+  });
+
   test('a profile cannot contain an email, and an old one can be removed', async () => {
     await assertFails(setDoc(doc(as('ali'), 'users/ali'), { ...profile, email: 'a@b.c' }));
     await seed(env, { 'users/ali': { ...profile, email: 'a@b.c' } });
@@ -67,6 +74,26 @@ describe('listings', () => {
     await assertFails(like(as('bora'), 'a1', 'ali', 'can', true));
     await assertFails(like(as('bora'), 'a1', 'ali', 'bora', true, 10));
     await assertFails(updateDoc(doc(as('ali'), 'allPosts/a1'), { likeCount: 99 }));
+  });
+
+  test('users cannot like their own listing', async () => {
+    await seedListing(env, 'a1', 'ali');
+    await assertFails(like(as('ali'), 'a1', 'ali', 'ali', true));
+  });
+
+  test('only the owner can edit a listing, and only until it is traded', async () => {
+    const paths = [...listingPaths('a1', 'ali'), 'timeline/ali/timeline/a1'];
+    const changes = { caption: 'new', description: 'd', category: 'books', wantedCategories: ['toys'], mediaUrl: 'x', mediaUrls: ['x', 'y'] };
+    await seedListing(env, 'a1', 'ali');
+    for (const path of paths) {
+      await assertSucceeds(updateDoc(doc(as('ali'), path), changes));
+      await assertFails(updateDoc(doc(as('bora'), path), { caption: 'x' }));
+      await assertFails(updateDoc(doc(as('ali'), path), { caption: '' }));
+      await assertFails(updateDoc(doc(as('ali'), path), { ownerId: 'bora' }));
+      await assertFails(updateDoc(doc(as('ali'), path), { likeCount: 9 }));
+    }
+    await seedListing(env, 'a1', 'ali', { isTraded: true });
+    for (const path of paths) await assertFails(updateDoc(doc(as('ali'), path), { caption: 'x' }));
   });
 
   test('nobody can mark a listing as traded without an offer', async () => {

@@ -29,7 +29,10 @@ service cloud.firestore {
       // Profiles are public to signed-in users, so they must never hold an email.
       allow create, update: if isUser(userId)
         && request.resource.data.uid == userId
-        && !('email' in request.resource.data);
+        && !('email' in request.resource.data)
+        // The badge is only for people who really confirmed their address.
+        && (request.resource.data.get('emailVerified', false) != true
+          || request.auth.token.email_verified == true);
       allow delete: if isUser(userId);
     }
 
@@ -56,7 +59,17 @@ service cloud.firestore {
         && request.resource.data.likes.diff(resource.data.likes).affectedKeys().hasOnly([uid])
         && after is bool
         && before != after
+        && (!after || resource.data.ownerId != uid)
         && request.resource.data.likeCount == resource.data.likeCount + (after ? 1 : -1);
+    }
+
+    // Owners can correct a listing until it is traded.
+    function isOwnEdit() {
+      return isUser(resource.data.ownerId)
+        && resource.data.get('isTraded', false) != true
+        && changedKeys().hasOnly(['caption', 'description', 'category', 'wantedCategories', 'mediaUrl', 'mediaUrls'])
+        && request.resource.data.caption is string
+        && request.resource.data.caption.size() > 0;
     }
 
     // A listing becomes traded only together with an offer its receiver accepts.
@@ -77,21 +90,21 @@ service cloud.firestore {
     match /allPosts/{postId} {
       allow read: if signedIn();
       allow create: if isNewListing(request.resource.data.ownerId, postId);
-      allow update: if isOwnLike() || isAcceptedTrade(postId);
+      allow update: if isOwnLike() || isOwnEdit() || isAcceptedTrade(postId);
       allow delete: if signedIn() && (resource == null || isUser(resource.data.ownerId));
     }
 
     match /posts/{ownerId}/posts/{postId} {
       allow read: if signedIn();
       allow create: if isNewListing(ownerId, postId);
-      allow update: if isOwnLike() || isAcceptedTrade(postId);
+      allow update: if isOwnLike() || isOwnEdit() || isAcceptedTrade(postId);
       allow delete: if isUser(ownerId);
     }
 
     match /timeline/{ownerId}/timeline/{postId} {
       allow read: if signedIn();
       allow create: if isNewListing(ownerId, postId);
-      allow update: if isOwnLike();
+      allow update: if isOwnLike() || isOwnEdit();
       allow delete: if isUser(ownerId);
     }
 
