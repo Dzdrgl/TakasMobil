@@ -8,7 +8,6 @@
 import SwiftUI
 import FirebaseAuth
 import FirebaseFirestore
-import SDWebImageSwiftUI
 struct ChatView: View {
     @Environment(\.dismiss) var dismiss
     @Environment(\.presentationMode) var presentationMode
@@ -30,9 +29,7 @@ struct ChatView: View {
                         .frame(width: 30, height: 30)
                 }
                 Spacer()
-                WebImage(url: URL(string: user.profileImageUrl))
-                    .resizable()
-                    .placeholder(Image(systemName: "person"))
+                StoredImage(id: user.profileImageUrl, placeholder: "person")
                     .scaledToFit()
                     .clipShape(Circle())
                     .frame(width: 30, height: 30)

@@ -6,7 +6,6 @@
 //
 import SwiftUI
 import FirebaseAuth
-import SDWebImageSwiftUI
 
 struct ChatListView: View {
     var gradient: LinearGradient{
@@ -59,9 +58,7 @@ struct UserRowView: View {
     
     var body: some View {
         HStack {
-            WebImage(url: URL(string: user.profileImageUrl))
-                .resizable()
-                .placeholder(Image(systemName: "person"))
+            StoredImage(id: user.profileImageUrl, placeholder: "person")
                 .scaledToFit()
                 .frame(width: 40, height: 40)
                 .clipShape(Circle())

@@ -7,7 +7,6 @@
 
 import SwiftUI
 import FirebaseAuth
-import SDWebImageSwiftUI
 
 struct ProfileView: View {
     
@@ -31,9 +30,7 @@ struct ProfileView: View {
             VStack{
                 HStack{
                     VStack{
-                        WebImage(url: URL(string: user.profileImageUrl))
-                            .resizable()
-                            .placeholder(Image(systemName: "person"))
+                        StoredImage(id: user.profileImageUrl, placeholder: "person")
                             .scaledToFit()
                             .frame(width: 130, height: 130)
                             .clipShape(Circle())
@@ -60,9 +57,7 @@ struct ProfileView: View {
             }
             LazyVGrid(columns: gridItem) {
                 ForEach(userPosts, id: \.id) { post in
-                    WebImage(url: URL(string: post.mediaUrl))
-                        .resizable()
-                        .placeholder(Image(systemName: "photo"))
+                    StoredImage(id: post.mediaUrl, placeholder: "photo")
                         .aspectRatio(contentMode: .fill)
                         .clipped()
                 }

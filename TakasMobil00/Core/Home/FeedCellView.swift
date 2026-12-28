@@ -5,7 +5,6 @@
 //  Created by Adem Dizdaroğlu on 7/9/23.
 //
 import SwiftUI
-import SDWebImageSwiftUI
 import FirebaseAuth
 
 struct FeedCellView: View {
@@ -30,9 +29,7 @@ struct FeedCellView: View {
             HStack {
                 if let unwrappedUser = user {
                     NavigationLink(destination: ProfileView(user: unwrappedUser)) {
-                        WebImage(url: URL(string: unwrappedUser.profileImageUrl))
-                            .resizable()
-                            .placeholder(Image(systemName: "person.fill"))
+                        StoredImage(id: unwrappedUser.profileImageUrl, placeholder: "person.fill")
                             .scaledToFit()
                             .frame(width: 40, height: 40)
                             .clipShape(Circle())
@@ -82,9 +79,7 @@ struct FeedCellView: View {
             
             
             NavigationLink(destination: FeedDetailView(post: post)) {
-                WebImage(url: URL(string: post.mediaUrl))
-                    .resizable()
-                    .placeholder(Image(systemName: "camera"))
+                StoredImage(id: post.mediaUrl, placeholder: "camera")
                     .aspectRatio(contentMode: .fill)
                     .frame(width: UIScreen.main.bounds.size.width, height: 400, alignment: .center)
                     .clipped()

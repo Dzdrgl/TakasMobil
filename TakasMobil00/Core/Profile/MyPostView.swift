@@ -6,7 +6,6 @@
 //
 import SwiftUI
 import FirebaseAuth
-import SDWebImageSwiftUI
 
 struct MyPostView: View {
     
