@@ -12,66 +12,54 @@ struct ForgetPassView: View {
     let backGroundGradient = LinearGradient(gradient: Gradient(colors: [Color.purple, Color.blue]), startPoint: .topLeading, endPoint: .bottomTrailing)
     let buttonBackGroundGradient = LinearGradient(gradient: Gradient(colors: [Color.teal]), startPoint: .topLeading, endPoint: .bottomTrailing)
     
+    @Environment(\.dismiss) var dismiss
     @State private var ePosta = ""
-    @State private var firebaseError: String?
     @State private var showingAlert = false
+    @State private var alertMessage = ""
     @State private var baglantiGonderildiMi = false
-    @State private var okTiklandi = false
     
     var body: some View {
-        NavigationView{
-            VStack{
-                Spacer()
-                TextField("E-Posta", text: $ePosta)
-                    .padding()
-                    .font(.title)
-                    .foregroundColor(.white)
-                    .textFieldStyle(MyTextFieldStyle())
-                    .autocapitalization(.none)
-                
-                Spacer()
-                Button("Kod Gönder") {
-                    Task {
-                        do {
-                            try await Auth.auth().sendPasswordReset(withEmail: ePosta)
-                            baglantiGonderildiMi = true
-                        } catch let error {
-                            showingAlert = true
-                            firebaseError = error.localizedDescription
-                        }
-                    }
-                }
-                .alert(isPresented: $showingAlert) {
-                    Alert(
-                        title: Text("HATA"),
-                        message: Text(firebaseError ?? ""),
-                        dismissButton: .cancel(Text("Tamam"))
-                    )
-                }
-                .alert(isPresented: $baglantiGonderildiMi) {
-                    Alert(
-                        title: Text("Doğrulama Kodu Gönderildi"),
-                        message: Text("EPosta adresinize gönderilen linkten yeni şifrenizi belirleyiniz."),
-                        dismissButton: .cancel(Text("Giriş Yap"), action: {
-                            okTiklandi = true
-                        })
-                    )
-                }
-                .fullScreenCover(isPresented: $okTiklandi) {
-                    LogInView()
-                }
+        VStack{
+            Spacer()
+            TextField("E-Posta", text: $ePosta)
                 .padding()
-                .frame(width: 260, height: 60)
-                .background(buttonBackGroundGradient.blur(radius: 20))
-                .font(.system(size: 28))
+                .font(.title)
                 .foregroundColor(.white)
-                .cornerRadius(10)
-                
-                Spacer()
-            }
-            .background(backGroundGradient.ignoresSafeArea())
+                .textFieldStyle(MyTextFieldStyle())
+                .keyboardType(.emailAddress)
+                .autocapitalization(.none)
             
-        }.navigationTitle("Sifremi Unuttum")
+            Spacer()
+            Button("Bağlantı Gönder") {
+                sendLink()
+            }
+            .padding()
+            .frame(width: 260, height: 60)
+            .background(buttonBackGroundGradient.blur(radius: 20))
+            .font(.system(size: 26))
+            .foregroundColor(.white)
+            .cornerRadius(10)
+            
+            Spacer()
+        }
+        .background(backGroundGradient.ignoresSafeArea())
+        .navigationTitle("Şifremi Unuttum")
+        .navigationBarTitleDisplayMode(.inline)
+        .alert(baglantiGonderildiMi ? "Bağlantı Gönderildi" : "Hata", isPresented: $showingAlert) {
+            Button("Tamam") {
+                if baglantiGonderildiMi { dismiss() }
+            }
+        } message: {
+            Text(alertMessage)
+        }
+    }
+
+    private func sendLink() {
+        Auth.auth().sendPasswordReset(withEmail: ePosta.trimmingCharacters(in: .whitespaces)) { error in
+            baglantiGonderildiMi = error == nil
+            alertMessage = error.map(AuthService.message(for:)) ?? "E-posta adresine gönderilen bağlantıdan yeni şifreni belirleyebilirsin."
+            showingAlert = true
+        }
     }
 }
 
