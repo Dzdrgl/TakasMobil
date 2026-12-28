@@ -2,186 +2,128 @@
 //  UploadPostView.swift
 //  TakasMobil00
 //
-//  Created by Adem Dizdaroğlu on 7/10/23.
-//
 
 import SwiftUI
 
 struct UploadPostView: View {
     @EnvironmentObject var sessionStore: SessionStore
-    var gradient: LinearGradient{
-        return LinearGradient(gradient: Gradient(colors: [Color.green, Color.gray, Color.green]), startPoint: .top, endPoint: .bottom)
-    }
-    
-    @State private var photo: PickedPhoto?
-    
-    @State private var caption = ""
-    @State private var description = ""
-    @State private var category: ListingCategory?
-    @State private var wantedCategories: Set<ListingCategory> = []
-    @State private var isUploading = false
-    
-    @State private var error: String = ""
-    @State private var alertTitle = "Hata"
-    @State private var showAlert = false
-    
-    
+    /// İlan yayınlanınca ana sayfaya geçmek için.
+    let onPublished: () -> Void
+
+    @State private var draft = ListingDraft()
+    @State private var showPreview = false
+    @State private var confirmingClear = false
+
+    private var city: String { sessionStore.session?.country ?? "" }
+
     var body: some View {
-        NavigationStack{
-            ScrollView {
-            VStack{
-                PhotoPickerButton(photo: $photo, maxSide: 800) {
-                    if let photo = photo {
-                        Image(uiImage: photo.image)
-                            .resizable()
-                            .scaledToFit()
-                            .clipShape(RoundedRectangle(cornerRadius: 20))
-                            .frame(maxWidth: .infinity, maxHeight: 300)
-                    } else {
-                        Image(systemName: "arrow.triangle.2.circlepath.camera")
-                            .resizable()
-                            .scaledToFit()
-                            .foregroundStyle(.black)
-                            .frame(width: 150, height: 150)
-                    }
-                }
-                .accessibilityLabel("İlan fotoğrafı seç")
-                
-                TextField("Başlık bilgisini giriniz..", text: $caption)
-                    .textFieldStyle(MyTextFieldStyle())
-                    .foregroundStyle(.black)
-                    .padding(.horizontal)
-                
-                Picker("Kategori", selection: $category) {
-                    Text("Kategori seçin").tag(ListingCategory?.none)
-                    ForEach(ListingCategory.allCases) { category in
-                        Text(category.title).tag(Optional(category))
-                    }
-                }
-                .pickerStyle(.menu)
-
-                Menu {
-                    ForEach(ListingCategory.allCases) { category in
-                        Toggle(category.title, isOn: isWanted(category))
-                    }
-                } label: {
-                    Text(wantedCategoriesTitle)
-                }
-
-                Text("İlan Açıklaması")
-                    .font(.title3)
-                    .fontWeight(.semibold)
-                
-                TextEditor(text: $description)
-                    .clipShape(RoundedRectangle(cornerRadius: 10))
-                    .frame(height: 100)
-                    .padding(.horizontal)
-                    
-                Button(action: {
-                    uploadPost()
-                }) {
-                    Text(isUploading ? "Yayınlanıyor..." : "Yayınla")
-                        .padding()
-                        .frame(width: 150)
-                        .foregroundStyle(.blue)
-                        .background(Color.green.opacity(0.4))
-                }
-                .clipShape(Capsule())
-                .disabled(isUploading)
-                .alert(alertTitle, isPresented: $showAlert) {
-                    Button("Tamam", role: .cancel) { }
-                } message: {
-                    Text(error)
-                }
-                
-            }
-            .padding(.vertical)
-            }
-            .scrollDismissesKeyboard(.interactively)
-                .background(gradient.opacity(0.4))
+        NavigationStack {
+            ListingForm(draft: $draft, city: city)
+                .safeAreaInset(edge: .bottom) { previewButton }
                 .navigationTitle("Yeni İlan")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button {
-                            clear()
-                        } label: {
-                            Text("İptal")
-                                .foregroundStyle(.blue)
-                        }
+                        Button("Temizle") { confirmingClear = true }
+                    }
+                }
+                .confirmationDialog("Yazdıkların silinsin mi?", isPresented: $confirmingClear, titleVisibility: .visible) {
+                    Button("Temizle", role: .destructive) { draft = ListingDraft() }
+                    Button("Vazgeç", role: .cancel) { }
+                }
+                .navigationDestination(isPresented: $showPreview) {
+                    ListingPreviewView(draft: draft) {
+                        showPreview = false
+                        draft = ListingDraft()
+                        onPublished()
                     }
                 }
         }
     }
-    
-    func clear(){
-        self.caption = ""
-        self.description = ""
-        self.category = nil
-        self.wantedCategories = []
-        self.photo = nil
-    }
-    
-    func errorCheck() -> String? {
-        if caption.trimmingCharacters(in: .whitespaces).isEmpty || photo == nil {
-            return "Lütfen tüm alanları doldurunuz."
-        }
-        return nil
-    }
-    
-    /// Seçilenler, menüdeki sırayla.
-    private var selectedWantedCategories: [ListingCategory] {
-        ListingCategory.allCases.filter(wantedCategories.contains)
+
+    private func hideKeyboard() {
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
     }
 
-    private var wantedCategoriesTitle: String {
-        guard !wantedCategories.isEmpty else { return "Karşılığında ne istersin?" }
-        return "İstediklerin: " + selectedWantedCategories.map(\.title).joined(separator: ", ")
-    }
-
-    private func isWanted(_ category: ListingCategory) -> Binding<Bool> {
-        Binding(get: {
-            wantedCategories.contains(category)
-        }, set: { isOn in
-            if isOn {
-                wantedCategories.insert(category)
-            } else {
-                wantedCategories.remove(category)
+    private var previewButton: some View {
+        VStack(spacing: 6) {
+            if !draft.missingFields.isEmpty {
+                Text("Eksik: " + draft.missingFields.joined(separator: ", "))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
             }
-        })
+            Button {
+                hideKeyboard()
+                showPreview = true
+            } label: {
+                PrimaryButtonLabel(title: "Önizle")
+            }
+            .buttonStyle(.borderedProminent)
+            .disabled(!draft.missingFields.isEmpty)
+        }
+        .padding(.horizontal)
+        .padding(.vertical, 10)
+        .background(.bar)
+    }
+}
+
+/// İlanın yayınlanmadan önceki son hâli.
+private struct ListingPreviewView: View {
+    @EnvironmentObject var sessionStore: SessionStore
+    let draft: ListingDraft
+    let onPublished: () -> Void
+
+    @State private var isPublishing = false
+    @State private var showAlert = false
+    @State private var error = ""
+
+    var body: some View {
+        ScrollView {
+            ListingContent(
+                caption: draft.trimmedCaption,
+                description: draft.trimmedDescription,
+                photos: draft.photos,
+                category: draft.category,
+                wantedCategories: draft.sortedWantedCategories,
+                city: sessionStore.session?.country ?? "",
+                date: Date()
+            ) {
+                if let user = sessionStore.session {
+                    ListingOwnerRow(user: user)
+                }
+            }
+        }
+        .background(Color(.systemGroupedBackground))
+        .navigationTitle("Önizleme")
+        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarBackButtonHidden(isPublishing)
+        .safeAreaInset(edge: .bottom) {
+            Button(action: publish) {
+                PrimaryButtonLabel(title: "Yayınla", isBusy: isPublishing)
+            }
+            .buttonStyle(.borderedProminent)
+            .disabled(isPublishing)
+            .padding(.horizontal)
+            .padding(.vertical, 10)
+            .background(.bar)
+        }
+        .alert("İlan yayınlanamadı", isPresented: $showAlert) {
+            Button("Tamam", role: .cancel) { }
+        } message: {
+            Text(error)
+        }
     }
 
-    func uploadPost() {
-        alertTitle = "Hata"
-        if let error = errorCheck() {
-            self.error = error
+    private func publish() {
+        guard let owner = sessionStore.session, let category = draft.category else { return }
+        isPublishing = true
+        StorageService.savePost(owner: owner, caption: draft.trimmedCaption, geoLocation: owner.country, description: draft.trimmedDescription, category: category, wantedCategories: draft.sortedWantedCategories, photos: draft.pickedData, onSuccess: {
+            isPublishing = false
+            onPublished()
+        }, onError: { message in
+            isPublishing = false
+            error = message
             showAlert = true
-            return
-        }
-
-        guard let category = category else {
-            self.error = "Lütfen bir kategori seçin."
-            showAlert = true
-            return
-        }
-
-        guard let photo = photo, let owner = sessionStore.session else {
-            self.error = "Oturum bulunamadı."
-            showAlert = true
-            return
-        }
-
-        isUploading = true
-        StorageService.savePost(owner: owner, caption: caption, geoLocation: owner.country, description: description, category: category, wantedCategories: selectedWantedCategories, imageData: photo.data, onSuccess: {
-            isUploading = false
-            clear()
-            alertTitle = "İlanın yayınlandı"
-            self.error = "Ana sayfada ve profilinde görebilirsin."
-            showAlert = true
-        }) { errorMessage in
-            isUploading = false
-            self.error = errorMessage
-            showAlert = true
-        }
+        })
     }
 }

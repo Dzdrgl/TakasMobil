@@ -13,6 +13,7 @@ let package = Package(
                 "ListingCategory.swift",
                 "ListingFilter.swift",
                 "ListingMatcher.swift",
+                "PersonName.swift",
                 "PostModel.swift",
                 "TradeOffer.swift"
             ]

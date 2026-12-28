@@ -7,6 +7,7 @@ import SwiftUI
 import FirebaseAuth
 
 struct SettingsView: View {
+    @EnvironmentObject var sessionStore: SessionStore
     @State private var showAlert = false
     @State private var alertMessage = ""
     @State private var confirmingDelete = false
@@ -25,6 +26,12 @@ struct SettingsView: View {
                     Text("E-Posta")
                     Spacer()
                     Text(email).foregroundStyle(.gray)
+                }
+                if let user = sessionStore.session {
+                    EmailBadge(isVerified: user.emailVerified == true)
+                    if user.emailVerified != true {
+                        Button("Onay e-postası gönder") { sendVerification() }
+                    }
                 }
                 Button("Şifre sıfırlama bağlantısı gönder") { sendPasswordReset() }
                     .disabled(email.isEmpty)
@@ -82,6 +89,18 @@ struct SettingsView: View {
                 showAlert = true
             }
             isDeleting = false
+        }
+    }
+
+    private func sendVerification() {
+        Task { @MainActor in
+            do {
+                try await AuthService.sendEmailVerification()
+                alertMessage = "Onay bağlantısı \(email) adresine gönderildi. Gelen kutunda yoksa spam klasörüne bak."
+            } catch {
+                alertMessage = AuthService.message(for: error)
+            }
+            showAlert = true
         }
     }
 

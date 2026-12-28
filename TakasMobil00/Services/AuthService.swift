@@ -22,9 +22,13 @@ class AuthService{
         getUserId(userId: userId).updateData(["email": FieldValue.delete()])
     }
 
-    static func signUp(username: String, email: String, password: String, country: String, imageData: Data, onSuccess: @escaping (_ user: User) -> Void, onError: @escaping (_ errorMessage: String) -> Void) {
+    static func signUp(username: String, email: String, password: String, country: String, imageData: Data?, onSuccess: @escaping (_ user: User) -> Void, onError: @escaping (_ errorMessage: String) -> Void) {
         let createProfile: (String) -> Void = { userId in
-            StorageService.createProfile(userId: userId, username: username, country: country, imageData: imageData, onSuccess: onSuccess, onError: onError)
+            StorageService.createProfile(userId: userId, username: username, country: country, imageData: imageData, onSuccess: { user in
+                // Gönderilemezse kayıt yine geçerlidir; Ayarlar'dan yeniden istenebilir.
+                Task { try? await sendEmailVerification() }
+                onSuccess(user)
+            }, onError: onError)
         }
         Auth.auth().createUser(withEmail: email, password: password) { authData, error in
             if let userId = authData?.user.uid {
@@ -36,6 +40,11 @@ class AuthService{
                 onError(error.map(message(for:)) ?? "Kayıt tamamlanamadı.")
             }
         }
+    }
+
+    static func sendEmailVerification() async throws {
+        Auth.auth().languageCode = "tr"
+        try await Auth.auth().currentUser?.sendEmailVerification()
     }
 
     /// Hesap var ama profili yoksa kaydı tamamlar. Profili olan hesapta yalnızca giriş yapar.

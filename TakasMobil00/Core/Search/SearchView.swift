@@ -2,68 +2,58 @@
 //  SearchView.swift
 //  TakasMobil00
 //
-//  Created by Adem Dizdaroğlu on 7/9/23.
-//
 
 import SwiftUI
 
 struct SearchView: View {
-    private enum Scope: String, CaseIterable, Identifiable {
-        case listings = "İlanlar"
-        case users = "Kullanıcılar"
-        var id: String { rawValue }
-    }
-
-    var gardient: LinearGradient{
-        return LinearGradient(gradient: Gradient(colors: [Color.gray, Color.blue, Color.white, Color.green]), startPoint: .topLeading, endPoint: .bottomTrailing)
-    }
-
     @EnvironmentObject var sessionStore: SessionStore
     @StateObject private var search = SearchService()
-    @State private var scope = Scope.listings
     @State private var filter = ListingFilter()
 
     private let cities = TemelVeriler().ilAdlari
 
-    private var filteredPosts: [PostModel] {
-        search.posts.filter { filter.matches($0) && !sessionStore.isBlocked($0.ownerId) }
+    private var searchText: String {
+        ListingFilter.normalize(filter.text.trimmingCharacters(in: .whitespaces))
     }
 
+    /// Kullanıcı kendisini ve kendi ilanlarını aramada görmez.
+    private func isVisible(_ userId: String) -> Bool {
+        userId != sessionStore.session?.uid && !sessionStore.isBlocked(userId)
+    }
+
+    private var filteredPosts: [PostModel] {
+        search.posts.filter { filter.matches($0) && isVisible($0.ownerId) }
+    }
+
+    /// Kişiler yalnızca bir şey yazılınca çıkar.
     private var filteredUsers: [User] {
-        let text = ListingFilter.normalize(filter.text.trimmingCharacters(in: .whitespaces))
-        let visible = search.users.filter { !sessionStore.isBlocked($0.uid) }
-        guard !text.isEmpty else { return visible }
-        return visible.filter { ListingFilter.normalize($0.username).contains(text) }
+        guard !searchText.isEmpty else { return [] }
+        return search.users.filter { isVisible($0.uid) && ListingFilter.normalize($0.username).contains(searchText) }
     }
 
     var body: some View {
         NavigationStack {
-            VStack {
-                Picker("Arama türü", selection: $scope) {
-                    ForEach(Scope.allCases) { scope in
-                        Text(scope.rawValue).tag(scope)
-                    }
+            ScrollView {
+                filterBar
+                if !filteredUsers.isEmpty {
+                    sectionTitle("Kişiler")
+                    people
+                    sectionTitle("İlanlar")
                 }
-                .pickerStyle(.segmented)
-                .padding(.horizontal)
-
-                switch scope {
-                case .listings:
-                    filterBar
-                    listingResults
-                case .users:
-                    userResults
+                if filteredPosts.isEmpty {
+                    Text("Uygun ilan bulunamadı.")
+                        .foregroundStyle(.secondary)
+                        .padding()
                 }
+                ListingGrid(posts: filteredPosts)
             }
-            .searchable(text: $filter.text, prompt: "Ara...")
-            .background(gardient.opacity(0.5).blur(radius: 10).ignoresSafeArea(.all))
+            .scrollDismissesKeyboard(.immediately)
+            .searchable(text: $filter.text, placement: .navigationBarDrawer(displayMode: .always), prompt: "İlan veya kişi ara")
             .navigationTitle("Ara")
             .navigationBarTitleDisplayMode(.inline)
-            .task(id: scope) {
-                switch scope {
-                case .listings: await search.loadPosts()
-                case .users: await search.loadUsers()
-                }
+            .task { await search.loadPosts() }
+            .task(id: searchText.isEmpty) {
+                if !searchText.isEmpty { await search.loadUsers() }
             }
         }
     }
@@ -86,39 +76,32 @@ struct SearchView: View {
         .pickerStyle(.menu)
     }
 
-    private var listingResults: some View {
-        List {
-            if filteredPosts.isEmpty {
-                Text("Uygun ilan bulunamadı.")
-                    .foregroundStyle(.gray)
-            }
-            ForEach(filteredPosts, id: \.postId) { post in
-                NavigationLink(destination: FeedDetailView(post: post)) {
-                    ListingRow(caption: post.caption, mediaUrl: post.mediaUrl)
+    private var people: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            LazyHStack(spacing: 16) {
+                ForEach(filteredUsers, id: \.uid) { user in
+                    NavigationLink(destination: ProfileView(user: user)) {
+                        VStack(spacing: 6) {
+                            AvatarView(user: user, size: 56)
+                            Text(user.username)
+                                .font(.caption)
+                                .lineLimit(1)
+                        }
+                        .frame(width: 76)
+                    }
+                    .buttonStyle(.plain)
                 }
             }
+            .padding(.horizontal)
         }
-        .scrollContentBackground(.hidden)
+        .frame(height: 86)
     }
 
-    private var userResults: some View {
-        List(filteredUsers, id: \.uid) { user in
-            NavigationLink(destination: ProfileView(user: user)) {
-                HStack {
-                    StoredImage(id: user.profileImageUrl, placeholder: "person")
-                        .scaledToFill()
-                        .frame(width: 40, height: 40)
-                        .clipShape(Circle())
-                        .shadow(color: .gray, radius: 3)
-                    VStack(alignment: .leading) {
-                        Text(user.username)
-                            .fontWeight(.semibold)
-                        Text(user.country)
-                            .font(.footnote)
-                    }
-                }
-            }
-        }
-        .scrollContentBackground(.hidden)
+    private func sectionTitle(_ title: String) -> some View {
+        Text(title)
+            .font(.headline)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal)
+            .padding(.top, 8)
     }
 }

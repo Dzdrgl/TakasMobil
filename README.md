@@ -8,15 +8,15 @@ Built with **Swift**, **SwiftUI** and **Firebase**.
 
 ## Features
 
-- **Accounts:** sign up with a profile photo and city, sign in, and reset your password by email
-- **Listings:** publish items with a photo, title, category and description, browse the feed, and delete your own listings
+- **Accounts:** sign up with your name and city, add a photo if you like, confirm your email, sign in, and reset your password by email
+- **Listings:** add up to five photos from the camera or library, preview before publishing, browse a two-column feed, and edit or delete your own listings
 - **Match suggestions:** choose the categories you want in return and see the listings that fit yours
 - **Swap offers:** offer one of your listings for another; the receiver can accept or reject, and the sender can cancel
 - **Live updates:** incoming and outgoing offers update in real time
 - **Messaging:** real-time one-to-one chat, started from a listing or a profile
-- **Search:** find listings by text, category and city, ignoring case and Turkish characters, or look up users by name
+- **Search:** find listings by text, category and city, ignoring case and Turkish characters, or people by name
 - **Favorites:** like listings and view them in one place
-- **Profile:** edit your username, city and photo
+- **Profile:** edit your name, city and photo; others see only your first name, surname initial, email badge, completed swaps and listings
 - **Safety:** report listings or users, and block people so neither side can message or send offers
 - **Account deletion:** remove your account together with your profile, listings, photos and sent messages
 
@@ -49,7 +49,8 @@ Listings whose owner wants something else are left out, and each listing appears
 The rules in [`firebase/`](firebase) enforce the swap flow on the server, so it does not rely on the app alone:
 
 - Profiles never contain an email address.
-- Users can only publish, delete and like as themselves.
+- Users can only publish, edit, delete and like as themselves, and cannot like their own listings.
+- A profile can show the verified badge only after its email address is confirmed.
 - Only the receiver can accept an offer, and a listing can only be marked as traded as part of an accepted offer.
 - Photos are limited in size, cannot be replaced, and can only be deleted by their owner.
 - Conversations are readable only by the two people in them.

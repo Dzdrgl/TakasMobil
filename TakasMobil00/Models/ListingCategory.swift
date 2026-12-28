@@ -30,4 +30,17 @@ enum ListingCategory: String, CaseIterable, Identifiable {
         case .other: return "Diğer"
         }
     }
+
+    var symbol: String {
+        switch self {
+        case .electronics: return "desktopcomputer"
+        case .clothing: return "tshirt"
+        case .books: return "book"
+        case .home: return "house"
+        case .sports: return "figure.run"
+        case .toys: return "gamecontroller"
+        case .music: return "music.note"
+        case .other: return "square.grid.2x2"
+        }
+    }
 }

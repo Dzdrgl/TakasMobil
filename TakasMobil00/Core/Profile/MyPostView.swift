@@ -12,6 +12,7 @@ struct MyPostView: View {
     @State private var posts: [PostModel] = []
     @State private var isLoading = true
     @State private var postToDelete: PostModel?
+    @State private var postToEdit: PostModel?
     @State private var showDeleteAlert = false
     @State private var showErrorAlert = false
     @State private var error = ""
@@ -30,13 +31,21 @@ struct MyPostView: View {
                     .foregroundStyle(.gray)
             }
             ForEach(posts, id: \.postId) { post in
-                HStack {
-                    ListingRow(caption: post.caption, mediaUrl: post.mediaUrl)
-                    Spacer()
-                    if post.isTraded == true {
-                        Text("Takas edildi")
-                            .font(.footnote.bold())
-                            .foregroundStyle(.green)
+                NavigationLink {
+                    FeedDetailView(post: post)
+                } label: {
+                    HStack {
+                        ListingRow(caption: post.caption, mediaUrl: post.mediaUrl)
+                        Spacer()
+                        if post.isTraded == true {
+                            Text("Takas edildi")
+                                .font(.footnote.bold())
+                                .foregroundStyle(.green)
+                        } else {
+                            Button("Düzenle") { postToEdit = post }
+                                .buttonStyle(.bordered)
+                                .font(.footnote)
+                        }
                     }
                 }
                 .swipeActions(edge: .trailing, allowsFullSwipe: false) {
@@ -51,6 +60,13 @@ struct MyPostView: View {
             }
         }
         .scrollContentBackground(.hidden)
+        .sheet(item: $postToEdit) { post in
+            EditListingView(post: post) { updated in
+                if let index = posts.firstIndex(where: { $0.postId == updated.postId }) {
+                    posts[index] = updated
+                }
+            }
+        }
         .alert("İlan silinsin mi?", isPresented: $showDeleteAlert, presenting: postToDelete) { post in
             Button("Sil", role: .destructive) { deletePost(post: post) }
             Button("Vazgeç", role: .cancel) { }

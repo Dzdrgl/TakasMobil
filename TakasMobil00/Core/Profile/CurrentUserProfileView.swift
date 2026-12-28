@@ -16,36 +16,16 @@ struct CurrentUserProfileView: View {
         NavigationStack {
             ScrollView {
                 VStack {
-                    HStack {
-                        VStack {
-                            if let profileImageUrl = sessionStore.session?.profileImageUrl {
-                                StoredImage(id: profileImageUrl, placeholder: "person")
-                                    .scaledToFill()
-                                    .frame(width: 130, height: 130)
-                                    .clipShape(Circle())
-                            } else {
-                                Image(systemName: "person")
-                                    .resizable()
-                                    .scaledToFit()
-                                    .frame(width: 130, height: 130)
-                                    .clipShape(Circle())
-                            }
-                    
-                            VStack {
-                                if let username = sessionStore.session?.username {
-                                    Text(username)
-                                        .font(.title)
-                                        .foregroundStyle(.black)
-                                }
-                                if let country = sessionStore.session?.country {
-                                    Text(country)
-                                        .font(.title3)
-                                        .foregroundStyle(.black)
-                                }
-                            }
+                    if let user = sessionStore.session {
+                        VStack(spacing: 8) {
+                            AvatarView(user: user, size: 110)
+                            Text(user.username)
+                                .font(.title.bold())
+                            EmailBadge(isVerified: user.emailVerified == true)
                         }
+                        .padding(.top)
                     }
-                        
+
                     LazyVGrid(columns: [GridItem(.flexible())]) {
                         Group {
                             NavigationLink("Profili Düzenle") {

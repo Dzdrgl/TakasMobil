@@ -10,6 +10,22 @@ struct PickedPhoto {
     /// Yüklenmeye hazır, küçültülmüş JPEG.
     let data: Data
     let image: UIImage
+
+    static let listingSide: CGFloat = 800
+    static let profileSide: CGFloat = 400
+
+    /// Küçültme arka planda yapılır. Uzun kenar en fazla `maxSide` piksel olur.
+    static func make(from data: Data?, maxSide: CGFloat) async -> PickedPhoto? {
+        guard let image = data.flatMap(UIImage.init(data:)) else { return nil }
+        return await make(from: image, maxSide: maxSide)
+    }
+
+    static func make(from original: UIImage, maxSide: CGFloat) async -> PickedPhoto? {
+        await Task.detached {
+            guard let data = original.compressedForUpload(maxSide: maxSide), let image = UIImage(data: data) else { return nil }
+            return PickedPhoto(data: data, image: image)
+        }.value
+    }
 }
 
 /// Sistem fotoğraf seçicisini açar. Fotoğraf arşivine erişim izni gerektirmez.
@@ -46,13 +62,12 @@ struct PhotoPickerButton<Content: View>: View {
     private func load(_ item: PhotosPickerItem) {
         let maxSide = maxSide
         Task { @MainActor in
-            guard let original = try? await item.loadTransferable(type: Data.self),
-                  let data = await Task.detached(operation: { original.compressedForUpload(maxSide: maxSide) }).value,
-                  let image = UIImage(data: data) else {
+            let data = try? await item.loadTransferable(type: Data.self)
+            guard let picked = await PickedPhoto.make(from: data, maxSide: maxSide) else {
                 showAlert = true
                 return
             }
-            photo = PickedPhoto(data: data, image: image)
+            photo = picked
         }
     }
 }

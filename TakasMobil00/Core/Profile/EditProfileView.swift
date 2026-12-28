@@ -12,7 +12,8 @@ struct EditProfileView: View {
     @EnvironmentObject var sessionStore: SessionStore
     private let cities = TemelVeriler().ilAdlari
 
-    @State private var username: String = ""
+    @State private var firstName = ""
+    @State private var lastName = ""
     @State private var country: String = ""
     @State private var photo: PickedPhoto?
     @State private var didLoad = false
@@ -22,12 +23,16 @@ struct EditProfileView: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            PhotoPickerButton(photo: $photo, maxSide: 400) {
+            PhotoPickerButton(photo: $photo, maxSide: PickedPhoto.profileSide) {
                 profileImage
                     .frame(width: 130, height: 130)
                     .clipShape(Circle())
             }
-            EditProfileRowView(title: "Kullanıcı adı", placeholder: "Kullanıcı adı girin..", text: $username)
+            EditProfileRowView(title: "Ad", placeholder: "Adın", text: $firstName)
+            EditProfileRowView(title: "Soyad", placeholder: "Soyadın", text: $lastName)
+            Text("Diğer kullanıcılar soyadının yalnızca ilk harfini görür.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
             Picker("Şehir seçin", selection: $country) {
                 // Kayıtlı değer listede yoksa da seçili görünsün.
                 if !cities.contains(country) {
@@ -71,23 +76,22 @@ struct EditProfileView: View {
                 .resizable()
                 .scaledToFill()
         } else {
-            StoredImage(id: sessionStore.session?.profileImageUrl ?? "", placeholder: "person")
-                .scaledToFill()
+            AvatarView(name: PersonName.display(first: firstName, last: lastName), imageId: sessionStore.session?.profileImageUrl ?? "", size: 130)
         }
     }
 
     private func loadCurrentValues() {
         guard !didLoad, let user = sessionStore.session else { return }
         didLoad = true
-        username = user.username
+        (firstName, lastName) = PersonName.parts(of: user.username)
         country = user.country
     }
 
     private func save() {
         guard let user = sessionStore.session else { return }
-        let newUsername = username.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !newUsername.isEmpty else {
-            error = "Kullanıcı adı boş olamaz."
+        let newUsername = PersonName.display(first: firstName, last: lastName)
+        guard !firstName.trimmingCharacters(in: .whitespaces).isEmpty, !lastName.trimmingCharacters(in: .whitespaces).isEmpty else {
+            error = "Adını ve soyadını yaz."
             showAlert = true
             return
         }

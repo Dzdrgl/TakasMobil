@@ -7,7 +7,7 @@
 import Foundation
 
 class PostModel: Encodable, Decodable,Identifiable{
-    init(caption: String, likes: [String : Bool], geoLocation: String, description: String,ownerId: String, postId: String, username: String, profile: String, mediaUrl: String, date: Double, likeCount: Int, category: ListingCategory? = nil, wantedCategories: [ListingCategory] = []) {
+    init(caption: String, likes: [String : Bool], geoLocation: String, description: String,ownerId: String, postId: String, username: String, profile: String, mediaUrl: String, date: Double, likeCount: Int, mediaUrls: [String]? = nil, category: ListingCategory? = nil, wantedCategories: [ListingCategory] = []) {
         self.caption = caption
         self.likes = likes
         self.geoLocation = geoLocation
@@ -19,6 +19,7 @@ class PostModel: Encodable, Decodable,Identifiable{
         self.mediaUrl = mediaUrl
         self.date = date
         self.likeCount = likeCount
+        self.mediaUrls = mediaUrls
         self.category = category?.rawValue
         self.wantedCategories = wantedCategories.map(\.rawValue)
     }
@@ -36,6 +37,7 @@ class PostModel: Encodable, Decodable,Identifiable{
     var date: Double
     var likeCount: Int
     // Eski ilanlarda bu alanlar yok, bu yüzden opsiyonel.
+    var mediaUrls: [String]?
     var isTraded: Bool?
     var category: String?
     var wantedCategories: [String]?
@@ -43,6 +45,11 @@ class PostModel: Encodable, Decodable,Identifiable{
 }
 
 extension PostModel {
+    /// İlk fotoğraf kapaktır.
+    var photoIds: [String] {
+        mediaUrls ?? (mediaUrl.isEmpty ? [] : [mediaUrl])
+    }
+
     var listingCategory: ListingCategory? {
         category.flatMap(ListingCategory.init(rawValue:))
     }
